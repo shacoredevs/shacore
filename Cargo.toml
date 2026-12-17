@@ -92,7 +92,7 @@ tower         = { version = "0.5", features = ["util"] }
 thiserror     = "1.0"
 anyhow        = "1.0"
 clap          = { version = "4.5", features = ["derive"] }
-toml_edit     = "0.22"
+toml_edit     = "0.25"
 # object_store: uniform async API over S3/GCS/Azure/local-disk/memory —
 # see crates/shacore-storage. Cloud-provider features (aws/gcp/azure) are
 # deliberately NOT enabled yet — this phase is verified only against the
