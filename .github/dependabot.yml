@@ -1,0 +1,26 @@
+version: 2
+updates:
+  # Cargo dependencies across the whole workspace (single root manifest
+  # covers every member crate).
+  - package-ecosystem: "cargo"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    groups:
+      # Bundle routine patch/minor bumps into one PR instead of one per
+      # crate, so CI (and you) aren't reviewing 15 near-identical PRs.
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    commit-message:
+      prefix: "chore(deps)"
+
+  # Keep the CI/CD workflow actions themselves patched.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "chore(ci)"

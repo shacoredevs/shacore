@@ -1,0 +1,4 @@
+[
+  { "id": 1, "room_id": 1, "guest_id": 2, "check_in": "2031-03-10", "check_out": "2031-03-13",
+    "nights": 3, "total_cents": 29700, "status": "confirmed" }
+]

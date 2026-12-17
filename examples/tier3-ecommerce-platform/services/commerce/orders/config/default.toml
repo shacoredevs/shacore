@@ -1,0 +1,11 @@
+# Settings shared by every environment. NO SECRETS in this file.
+data_dir = "data"
+
+[security]
+# Internal service: browsers never call it directly (the gateway does), so no CORS origins.
+cors_origins = []
+max_body_bytes = 65536
+# Generous on purpose: callers of an internal service are the gateway and
+# other services, which all look like a handful of IP addresses. The
+# per-visitor limit lives in the gateway.
+rate_limit_per_minute = 6000

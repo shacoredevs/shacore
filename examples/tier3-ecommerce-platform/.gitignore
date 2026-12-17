@@ -1,0 +1,6 @@
+.env
+/target
+# Runtime data (created from data/seed on first start) and uploaded files.
+services/**/data/*.json
+services/**/uploads/
+dump.rdb

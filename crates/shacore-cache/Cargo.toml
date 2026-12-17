@@ -1,0 +1,19 @@
+[package]
+name = "shacore-cache"
+description = "shacore cache primitive: a key-value cache over Redis, with an in-memory backend for infra-free local development and tests."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+# Not part of the current MVP publish set. The in-memory backend is fully
+# unit-tested; the Redis backend was verified end to end against a real
+# local Redis via examples/mvp-api-service (its own #[ignore]d test needs
+# REDIS_URL set).
+readme = "README.md"
+publish = false
+
+[dependencies]
+shacore-core = { workspace = true }
+redis        = { workspace = true }
+tokio        = { workspace = true }
+bytes        = { workspace = true }

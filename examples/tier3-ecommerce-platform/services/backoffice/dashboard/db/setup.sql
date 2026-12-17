@@ -1,0 +1,2 @@
+-- The dashboard has no database of its own: it reads other services and
+-- keeps its latest summary in the cache (Redis). Nothing to set up.

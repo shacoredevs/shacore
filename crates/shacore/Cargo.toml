@@ -1,0 +1,25 @@
+[package]
+name = "shacore"
+description = "shacore: a Rust-native, secure-by-default backend framework with infrastructure-from-code (facade crate)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+homepage = "https://shacore.dev"
+keywords = ["shacore", "backend", "framework", "infra-from-code", "axum"]
+categories = ["web-programming", "development-tools", "asynchronous"]
+
+[lib]
+name = "shacore"
+path = "src/lib.rs"
+
+[dependencies]
+shacore-core  = { workspace = true }
+shacore-macro = { workspace = true }
+shacore-api   = { workspace = true, optional = true }
+
+[features]
+default = []
+api  = ["dep:shacore-api"]
+full = ["api"]

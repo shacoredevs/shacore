@@ -1,0 +1,10 @@
+[
+  { "id": 1, "sku": "MUG-001", "name": "Enamel camp mug", "description": "350 ml, chip resistant.",
+    "price_cents": 1200, "stock": 80, "active": true, "image": null },
+  { "id": 2, "sku": "BAG-001", "name": "Canvas tote bag", "description": "Heavy cotton, 12 litres.",
+    "price_cents": 2500, "stock": 40, "active": true, "image": null },
+  { "id": 3, "sku": "LMP-001", "name": "Desk lamp", "description": "Warm light, USB powered.",
+    "price_cents": 4900, "stock": 5, "active": true, "image": null },
+  { "id": 4, "sku": "OLD-001", "name": "Discontinued poster", "description": "No longer sold.",
+    "price_cents": 900, "stock": 0, "active": false, "image": null }
+]

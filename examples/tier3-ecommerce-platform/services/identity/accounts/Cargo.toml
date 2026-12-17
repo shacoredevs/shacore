@@ -1,0 +1,11 @@
+[package]
+name = "accounts"
+description = "Accounts: register, log in, roles."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+shacore = { workspace = true }
+shop-common = { workspace = true }
+

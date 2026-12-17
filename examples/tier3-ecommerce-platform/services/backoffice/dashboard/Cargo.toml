@@ -1,0 +1,12 @@
+[package]
+name = "dashboard"
+description = "Dashboard: back-office numbers for staff."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+shacore = { workspace = true }
+shop-common = { workspace = true }
+shacore-cache = { workspace = true }
+shacore-cron = { workspace = true }

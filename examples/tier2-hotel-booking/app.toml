@@ -1,0 +1,32 @@
+# ===========================================================================
+# app.toml: the application's overview file (project root).
+#
+# One place that describes the whole app: its services, ports and who talks
+# to whom. Rust does not read this file; it is for people and your own
+# scripts. Each service's REAL settings live in its own `config/` folder and
+# its SECRETS in environment variables (see each `.env.example`).
+# ===========================================================================
+[app]
+name = "hotel-booking"
+tier = 2                       # one directory per service under services/
+structure = "../../SHACORE_APP_STRUCTURE.md"
+
+[services.rooms]
+path = "services/rooms"
+port = 8201
+env = ["SHACORE_JWT_SECRET"]
+
+[services.guests]
+path = "services/guests"
+port = 8202
+env = ["SHACORE_JWT_SECRET"]
+
+[services.bookings]
+path = "services/bookings"
+port = 8203
+talks_to = ["rooms"]
+env = ["SHACORE_JWT_SECRET", "SHACORE_SERVICE_ROOMS_URL"]
+
+[roles]
+guest = "browse rooms, make and cancel their own bookings"
+staff = "manage rooms, see every booking and guest"

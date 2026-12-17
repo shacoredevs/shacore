@@ -1,0 +1,46 @@
+[package]
+name = "shacore-core"
+description = "Shared kernel runtime for shacore: application context, telemetry, error handling, async primitives."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+homepage = "https://shacore.dev"
+keywords = ["shacore", "runtime", "context", "telemetry", "async"]
+categories = ["asynchronous", "development-tools"]
+
+[dependencies]
+tokio         = { workspace = true }
+tracing       = { workspace = true }
+tracing-subscriber = { workspace = true }
+thiserror     = { workspace = true }
+serde         = { workspace = true }
+anyhow        = { workspace = true }
+serde_json    = { workspace = true }
+figment       = { workspace = true }
+
+# Everything below is only pulled in by the optional `otel` feature — see
+# `src/telemetry.rs`. `opentelemetry` itself moved here (from being an
+# unconditional dependency) since nothing in this crate used it directly
+# until OTLP export existed to use it for.
+opentelemetry         = { workspace = true, optional = true }
+opentelemetry_sdk     = { workspace = true, optional = true }
+opentelemetry-otlp    = { workspace = true, optional = true }
+tracing-opentelemetry = { workspace = true, optional = true }
+
+[features]
+default = []
+# OTLP trace export via `telemetry::init_with_otlp`. Off by default so
+# the base crate stays free of the (famously version-fragile)
+# OpenTelemetry dependency stack unless a consumer actually wants it.
+otel = [
+    "dep:opentelemetry",
+    "dep:opentelemetry_sdk",
+    "dep:opentelemetry-otlp",
+    "dep:tracing-opentelemetry",
+]
+
+[dev-dependencies]
+figment = { workspace = true, features = ["test"] }
+serde_json = { workspace = true }

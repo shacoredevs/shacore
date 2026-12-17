@@ -1,0 +1,7 @@
+# Settings shared by every environment. Override per environment in
+# `<SHACORE_ENV>.toml`, or per deployment with `APP_*` variables
+# (`APP_JOBS__WIDGET_COUNT_SECS=10`). Never put secrets in these files.
+uploads_dir = "uploads"
+
+[jobs]
+widget_count_secs = 30

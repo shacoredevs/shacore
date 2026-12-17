@@ -1,0 +1,62 @@
+name: Deploy
+
+# Deploys the currently-published image for a given tag to a Kubernetes
+# cluster via kustomize. Deliberately NOT automatic on every push to main —
+# shipping to a real cluster should be a conscious action (or at minimum an
+# environment-gated approval).
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target overlay under k8s/overlays/"
+        required: true
+        type: choice
+        options: [dev, production]
+        default: dev
+      image_tag:
+        description: "Image tag to deploy (e.g. a git sha or vX.Y.Z release tag)"
+        required: true
+        type: string
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE: shacore-mvp-api-service
+
+jobs:
+  deploy:
+    name: Deploy to ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    # Maps to a GitHub Environment of the same name — configure required
+    # reviewers on `production` under Settings → Environments so a human
+    # signs off before this job runs against the real cluster.
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install kustomize
+        uses: imranismail/setup-kustomize@v2
+
+      - name: Point the overlay at the image tag being deployed
+        working-directory: k8s/overlays/${{ inputs.environment }}
+        run: |
+          kustomize edit set image \
+            ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ env.IMAGE }}=${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ env.IMAGE }}:${{ inputs.image_tag }}
+
+      - name: Preview rendered manifests
+        run: kustomize build k8s/overlays/${{ inputs.environment }}
+
+      # Requires a KUBE_CONFIG secret (base64-encoded kubeconfig) scoped to
+      # this GitHub Environment — set under Settings → Environments →
+      # <environment> → Environment secrets. Intentionally not workflow-wide,
+      # so a `dev` kubeconfig can never accidentally deploy to `production`.
+      - name: Configure kubectl
+        run: |
+          mkdir -p "$HOME/.kube"
+          echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > "$HOME/.kube/config"
+
+      - name: Apply manifests
+        run: kustomize build k8s/overlays/${{ inputs.environment }} | kubectl apply -f -
+
+      - name: Wait for rollout
+        run: |
+          kubectl -n shacore-${{ inputs.environment }} rollout status deployment/shacore-api --timeout=180s

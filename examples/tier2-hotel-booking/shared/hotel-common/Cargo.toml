@@ -1,0 +1,9 @@
+[package]
+name = "hotel-common"
+description = "Code shared by the hotel services: JSON store, token helpers, config types."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+shacore = { workspace = true }

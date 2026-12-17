@@ -1,0 +1,26 @@
+# ---------------------------------------------------------------------------
+# TIER 1: a single-service application (see SHACORE_APP_STRUCTURE.md).
+#
+# This is one ordinary Cargo package. There is no workspace and no
+# `services/` directory: the whole app is ONE service called "todo-app".
+#
+# Notice what is NOT listed below: no tokio, no serde, no anyhow. The
+# `shacore` crate re-exports what an app needs:
+#   #[shacore::main]   replaces #[tokio::main]
+#   #[shacore::model]  replaces the serde / schemars derives
+#   shacore::Result    replaces anyhow::Result
+# ---------------------------------------------------------------------------
+[package]
+name = "todo-app"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+# Inside the shacore repository we point at the local copy. Once shacore is
+# on crates.io, replace the `path` with: version = "0.1"
+shacore = { path = "../../crates/shacore", features = ["api"] }
+
+# This empty table makes the example its own project, separate from the
+# shacore repository's workspace, exactly like a real app would be.
+[workspace]

@@ -1,0 +1,136 @@
+[workspace]
+resolver = "2"
+members = [
+    "shacore-cli",
+    "crates/shacore",
+    "crates/shacore-core",
+    "crates/shacore-macro",
+    "crates/shacore-api",
+    "crates/shacore-storage",
+    "crates/shacore-sqldb",
+    "crates/shacore-cache",
+    "crates/shacore-cron",
+    "crates/shacore-pubsub",
+    "examples/mvp-api-service",
+]
+# The tier examples are standalone projects with their own workspaces.
+exclude = [
+    "examples/tier1-todo-app",
+    "examples/tier2-hotel-booking",
+    "examples/tier3-ecommerce-platform",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/shacoredevs/shacore"
+authors = ["Shacore Contributors"]
+
+[workspace.dependencies]
+# --- Internal workspace crates ---
+# Every internal dependency carries BOTH `path` (for local workspace builds)
+# AND `version` (required by crates.io: a published crate cannot depend on
+# another crate via `path` alone — the path-dependency's version must also
+# already be resolvable from the registry). The whole workspace follows
+# lockstep versioning: every crate bumps together, so this version always
+# matches `[workspace.package].version` above.
+shacore-core    = { path = "crates/shacore-core",   version = "0.1.0" }
+shacore-macro   = { path = "crates/shacore-macro",  version = "0.1.0" }
+shacore-api     = { path = "crates/shacore-api",    version = "0.1.0" }
+# The infrastructure crates below (storage, sqldb, cache, cron, pubsub) are
+# not part of the current publish set — see each crate's `publish = false` —
+# so they carry a `path` only and are deliberately NOT referenced by any
+# crate that itself gets published (see crates/shacore's Cargo.toml).
+# shacore-storage is new and unverified against real cloud credentials
+# (only tested against object_store's in-memory/local-disk backends so
+# far) — publish = false until that
+# changes.
+shacore-storage = { path = "crates/shacore-storage" }
+# shacore-sqldb: same publish=false treatment, same reason — new and
+# unverified (its connection/query logic needs a real Postgres instance
+# to test at all; see the crate's own docs for what IS covered without
+# one).
+shacore-sqldb   = { path = "crates/shacore-sqldb" }
+# shacore-cache: same publish=false treatment, same reason — the
+# in-memory backend is fully tested without any infra, but the real-Redis
+# path (like shacore-sqldb's real-Postgres path) needs a live instance to
+# verify and isn't yet.
+shacore-cache   = { path = "crates/shacore-cache" }
+shacore-cron    = { path = "crates/shacore-cron" }
+shacore-pubsub  = { path = "crates/shacore-pubsub" }
+
+# --- Third-party dependencies (single version lock across the whole workspace) ---
+tokio         = { version = "1.38", features = ["full"] }
+reqwest       = { version = "0.13", default-features = false, features = ["rustls", "json", "http2"] }
+serde         = { version = "1.0", features = ["derive"] }
+serde_json    = "1.0"
+axum          = { version = "0.7", features = ["multipart"] }
+axum-extra    = { version = "0.9", features = ["cookie"] }
+garde         = { version = "0.22", features = ["full"] }
+futures-util  = "0.3"
+chrono        = { version = "0.4", default-features = false, features = ["std", "clock"] }
+croner        = "5"
+hyper         = { version = "1.4", features = ["full"] }
+tracing       = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+figment       = { version = "0.10", features = ["toml", "env"] }
+opentelemetry = "0.33"
+syn           = { version = "2.0", features = ["full"] }
+quote         = "1.0"
+proc-macro2   = "1.0"
+inventory     = "0.3"
+schemars      = { version = "1", features = ["uuid1", "chrono04"] }
+tower-http    = { version = "0.5", features = ["trace", "fs", "cors", "timeout", "limit", "set-header", "request-id", "catch-panic"] }
+jsonwebtoken  = { version = "12", default-features = false, features = ["rust_crypto"] }
+argon2        = "0.6"
+subtle        = "2"
+hmac          = "0.13"
+sha2          = "0.11"
+getrandom     = "0.3"
+tower         = { version = "0.5", features = ["util"] }
+thiserror     = "1.0"
+anyhow        = "1.0"
+clap          = { version = "4.5", features = ["derive"] }
+toml_edit     = "0.22"
+# object_store: uniform async API over S3/GCS/Azure/local-disk/memory —
+# see crates/shacore-storage. Cloud-provider features (aws/gcp/azure) are
+# deliberately NOT enabled yet — this phase is verified only against the
+# in-memory and local-disk backends (no real cloud credentials needed to
+# test); add provider features in the follow-up phase that actually
+# exercises them.
+object_store  = { version = "0.14", default-features = false, features = ["fs"] }
+bytes         = "1.4"
+tempfile      = "3"
+# sqlx: Postgres-specific (matching Encore's own sqldb, not a
+# multi-backend abstraction — see crates/shacore-sqldb's docs for why).
+# default-features disabled specifically to avoid pulling in native-tls
+# (which needs OpenSSL) in favor of the more portable rustls.
+sqlx          = { version = "0.8", default-features = false, features = [
+    "runtime-tokio",
+    "tls-rustls",
+    "postgres",
+    "macros",
+    "migrate",
+] }
+# OTLP export stack for shacore-core's optional `otel` feature. Version
+# set chosen to match opentelemetry 0.23 specifically — these three crates
+# version in lockstep with each other and with the `opentelemetry` crate
+# above, and drift out of sync with almost every release; when bumping
+# `opentelemetry`, bump all four together and re-verify.
+opentelemetry_sdk     = { version = "0.33", features = ["rt-tokio"] }
+opentelemetry-otlp    = { version = "0.33", features = ["grpc-tonic"] }
+tracing-opentelemetry = "0.34"
+# redis: the redis-rs crate crossed to 1.x versioning at some point after
+# its long 0.x run (verified against its current docs.rs page before
+# writing shacore-cache against it, not assumed from training data) —
+# `tokio-comp` for async support under Tokio, `connection-manager` for
+# `redis::aio::ConnectionManager`'s auto-reconnecting pooled connection
+# (see crates/shacore-cache).
+redis = { version = "1", features = ["tokio-comp", "connection-manager"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

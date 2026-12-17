@@ -1,0 +1,23 @@
+[package]
+name = "shacore-pubsub"
+description = "shacore pub/sub: typed topics with at-least-once delivery, retries with backoff and dead-lettering, over Redis Streams or an in-memory bus for tests."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+# Not part of the first publish set, like the other infrastructure
+# primitives. In-memory backend fully unit-tested; Redis Streams backend
+# verified against a real Redis (tests are #[ignore]d without REDIS_URL).
+publish = false
+
+[dependencies]
+shacore-core = { workspace = true }
+redis        = { workspace = true }
+tokio        = { workspace = true }
+tracing      = { workspace = true }
+serde        = { workspace = true }
+serde_json   = { workspace = true }
+
+[dev-dependencies]
+serde = { workspace = true, features = ["derive"] }

@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shacore-api
+  labels:
+    app.kubernetes.io/name: shacore-api
+    app.kubernetes.io/part-of: shacore
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: shacore-api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: shacore-api
+    spec:
+      # Longer than the service's 30 s request timeout, so in-flight requests
+      # finish before SIGKILL on a rollout.
+      terminationGracePeriodSeconds: 40
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: shacore-api
+          image: ghcr.io/shacoredevs/shacore-mvp-api-service:latest
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: shacore-api-config
+            - secretRef:
+                name: shacore-api-secrets
+                optional: true
+          # /healthz and /readyz are wired unconditionally in
+          # shacore-api::router regardless of registered user endpoints —
+          # see crates/shacore-api/src/router.rs.
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: data
+          emptyDir:
+            sizeLimit: 256Mi

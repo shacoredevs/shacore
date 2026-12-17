@@ -1,0 +1,13 @@
+# cargo-audit scans Cargo.lock, which lists every package any sqlx driver
+# *could* pull in. We enable only sqlx's Postgres driver, so the two crates
+# below are present in the lockfile but are never compiled into any shacore
+# crate or example. Verified with:
+#   cargo tree -i rsa@0.9.10 -e all   -> "nothing to print"
+#   cargo tree -i libsqlite3-sys -e all -> "nothing to print"
+# Re-check this whenever sqlx features change; remove the entries if sqlx
+# stops listing the unused drivers.
+[advisories]
+ignore = [
+    "RUSTSEC-2026-0459", # libsqlite3-sys (sqlx-sqlite driver, not enabled)
+    "RUSTSEC-2023-0071", # rsa (sqlx-mysql driver, not enabled)
+]

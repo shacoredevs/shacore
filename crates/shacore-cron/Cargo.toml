@@ -1,0 +1,20 @@
+[package]
+name = "shacore-cron"
+description = "shacore scheduled jobs: wall-clock-aligned interval and cron-expression jobs with overlap protection, panic isolation, graceful shutdown and optional once-per-tick exclusivity across replicas."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+# Not part of the first publish set, like the other infrastructure
+# primitives. Verified by unit tests, real-time scheduler tests, and a
+# cross-replica exclusivity test against real Redis (ignored by default).
+publish = false
+
+[dependencies]
+shacore-core  = { workspace = true }
+shacore-cache = { workspace = true }
+tokio         = { workspace = true }
+tracing       = { workspace = true }
+chrono        = { workspace = true }
+croner        = { workspace = true }

@@ -1,0 +1,51 @@
+[package]
+name = "mvp-api-service"
+description = "Reference implementation: a simple web API demonstrating shacore-api."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[features]
+# Cloud object storage backends (S3 / GCS / Azure). Off by default to keep
+# the binary small; build with `--features cloud` and set SHACORE_STORAGE.
+cloud = ["shacore-storage/s3", "shacore-storage/gcs", "shacore-storage/azure"]
+
+[dependencies]
+shacore = { path = "../../crates/shacore", features = ["api"] }
+tokio   = { workspace = true }
+anyhow  = { workspace = true }
+serde   = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+# These three are NOT re-exported through the `shacore` facade (they're
+# still `publish = false`, pre-crates.io — see each crate's own Cargo.toml
+# for why), so this example depends on them directly by path, the same way
+# any real workspace member that used them before they're published would.
+# Once they're published, the plan is for `shacore` to re-export them the
+# same way it does `shacore-api` today, behind their own feature flags.
+shacore-storage = { path = "../../crates/shacore-storage" }
+shacore-sqldb   = { path = "../../crates/shacore-sqldb" }
+shacore-cache   = { path = "../../crates/shacore-cache" }
+shacore-cron    = { path = "../../crates/shacore-cron" }
+shacore-pubsub  = { path = "../../crates/shacore-pubsub" }
+# sqlx is used directly here — this file calls `sqlx::query`/`query_as`
+# and derives `sqlx::FromRow` on its own `Widget` type, so it needs `sqlx`
+# as a real dependency of its own, not just reachable through
+# `shacore_sqldb::sqlx`'s re-export (that re-export is for crates that only
+# need the odd one-off call without wanting a second version-locked
+# dependency — this example is deliberately NOT that case, to show the
+# fuller API).
+sqlx = { workspace = true }
+# garde's `#[derive(Validate)]` expands to code that references `::garde::...`
+# directly (confirmed in garde_derive's own source: `quote!(::garde::rules)`
+# etc.) rather than going through a crate-rename attribute like serde's
+# `#[serde(crate = "...")]`. Rust's extern prelude only resolves a crate name
+# at a derive's call site if that crate is a *direct* dependency of the crate
+# invoking the derive — a re-export of the `garde` module through
+# `shacore::api::garde` is not enough. So any crate using
+# `#[derive(shacore::api::garde::Validate)]` needs this one extra line; it's
+# a macro-hygiene requirement, not a design compromise of "one crate to
+# depend on" (there's still nothing else to *write code against* — `garde`
+# only needs to appear here in the manifest).
+garde   = { workspace = true }

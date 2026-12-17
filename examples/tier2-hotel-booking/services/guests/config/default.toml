@@ -1,0 +1,7 @@
+# Settings shared by every environment. NO SECRETS in this file.
+data_dir = "data"
+
+[security]
+cors_origins = []
+max_body_bytes = 65536
+rate_limit_per_minute = 60

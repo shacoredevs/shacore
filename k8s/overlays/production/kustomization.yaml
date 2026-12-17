@@ -1,0 +1,31 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: shacore-production
+resources:
+  - ../../base
+  - ingress.yaml
+configMapGenerator:
+  - name: shacore-api-config
+    behavior: merge
+    literals:
+      # One proxy (the ingress) appends to X-Forwarded-For. Adjust if a CDN/LB sits in front too.
+      - SHACORE_TRUST_PROXY_HOPS=1
+      - SHACORE_HSTS=1
+      # Set to your front-end origins if browsers call this API directly.
+      # - SHACORE_CORS_ORIGINS=https://app.example.com
+patches:
+  - path: patch-replicas-and-resources.yaml
+    target:
+      kind: Deployment
+      name: shacore-api
+  - path: patch-hpa.yaml
+    target:
+      kind: HorizontalPodAutoscaler
+      name: shacore-api
+images:
+  - name: ghcr.io/shacoredevs/shacore-mvp-api-service
+    # Pin to an immutable tag (release tag or commit sha) in production —
+    # never `latest`. CI's release workflow overwrites this via
+    # `kustomize edit set image` before applying; see
+    # .github/workflows/deploy.yml.
+    newTag: REPLACE_AT_DEPLOY_TIME

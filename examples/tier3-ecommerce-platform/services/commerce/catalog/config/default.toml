@@ -1,0 +1,16 @@
+# Settings shared by every environment. NO SECRETS in this file.
+data_dir = "data"
+# Where product pictures are kept when no cloud storage is configured.
+# (Set SHACORE_STORAGE=s3|gcs|azure plus its variables to use the cloud.)
+uploads_dir = "uploads"
+# How long the product list stays in the cache, in seconds.
+cache_ttl_secs = 30
+
+[security]
+cors_origins = []
+# Pictures are uploaded as the raw request body, so allow up to 2 MiB.
+max_body_bytes = 2097152
+# Generous on purpose: callers of an internal service are the gateway and
+# other services, which all look like a handful of IP addresses. The
+# per-visitor limit lives in the gateway.
+rate_limit_per_minute = 6000

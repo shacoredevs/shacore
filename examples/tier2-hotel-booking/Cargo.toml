@@ -1,0 +1,23 @@
+# ---------------------------------------------------------------------------
+# TIER 2: one directory per service (see SHACORE_APP_STRUCTURE.md).
+#
+# The root is a Cargo *workspace*. Every service is its own package inside
+# `services/`; code shared between services lives in `shared/`.
+# ---------------------------------------------------------------------------
+[workspace]
+resolver = "2"
+members = ["services/*", "shared/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Dependencies declared once here, used by name in each package with
+# `{ workspace = true }`. Note there is still no tokio, serde or anyhow:
+# everything comes through `shacore`.
+[workspace.dependencies]
+# Inside the shacore repository we use the local copy. After shacore is on
+# crates.io, use: shacore = { version = "0.1", features = ["api"] }
+shacore = { path = "../../crates/shacore", features = ["api"] }
+hotel-common = { path = "shared/hotel-common" }

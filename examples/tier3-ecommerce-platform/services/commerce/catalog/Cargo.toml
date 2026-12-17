@@ -1,0 +1,12 @@
+[package]
+name = "catalog"
+description = "Catalog: products, images, stock."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+shacore = { workspace = true }
+shop-common = { workspace = true }
+shacore-storage = { workspace = true }
+shacore-cache = { workspace = true }

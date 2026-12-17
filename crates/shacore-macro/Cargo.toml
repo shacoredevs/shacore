@@ -1,0 +1,19 @@
+[package]
+name = "shacore-macro"
+description = "Unified proc-macro engine for shacore: #[shacore::api], #[shacore::service]."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+homepage = "https://shacore.dev"
+keywords = ["shacore", "macro", "proc-macro", "codegen", "api"]
+categories = ["development-tools::procedural-macro-helpers"]
+
+[lib]
+proc-macro = true
+
+[dependencies]
+syn         = { workspace = true }
+quote       = { workspace = true }
+proc-macro2 = { workspace = true }

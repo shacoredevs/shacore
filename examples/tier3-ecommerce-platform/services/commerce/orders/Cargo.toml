@@ -1,0 +1,11 @@
+[package]
+name = "orders"
+description = "Orders: place, view, cancel, fulfil."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+shacore = { workspace = true }
+shop-common = { workspace = true }
+

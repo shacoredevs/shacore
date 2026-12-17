@@ -1,0 +1,37 @@
+# ---------------------------------------------------------------------------
+# TIER 3: services organised in GROUPS (see SHACORE_APP_STRUCTURE.md).
+#
+#   services/identity/accounts      who are you?
+#   services/commerce/catalog       products
+#   services/commerce/orders        shopping carts turned into orders
+#   services/backoffice/dashboard   numbers for staff
+#   services/gateway                the one public front door (not grouped)
+#
+# NOTE: `services/*/*` would also match every `src/` folder, so each group is
+# listed explicitly.
+# ---------------------------------------------------------------------------
+[workspace]
+resolver = "2"
+members = [
+    "services/identity/*",
+    "services/commerce/*",
+    "services/backoffice/*",
+    "services/gateway",
+    "shared/*",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace.dependencies]
+# Inside the shacore repository we use the local copies. After release, use
+# version numbers from crates.io instead (shacore = { version = "0.1", features = ["api"] }).
+shacore = { path = "../../crates/shacore", features = ["api"] }
+# Infrastructure helpers (object storage, Redis cache, scheduled jobs).
+# They are not published yet, so they are path dependencies here.
+shacore-storage = { path = "../../crates/shacore-storage" }
+shacore-cache = { path = "../../crates/shacore-cache" }
+shacore-cron = { path = "../../crates/shacore-cron" }
+shop-common = { path = "shared/shop-common" }

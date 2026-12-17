@@ -1,0 +1,5 @@
+# Overrides used when SHACORE_ENV=production.
+cache_ttl_secs = 60
+
+[security]
+rate_limit_per_minute = 6000

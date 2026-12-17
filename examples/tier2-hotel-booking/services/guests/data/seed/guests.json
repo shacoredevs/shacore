@@ -1,0 +1,6 @@
+[
+  { "id": 1, "email": "staff@example-hotel.com", "name": "Front Desk", "role": "staff",
+    "password_hash": "", "initial_password": "ChangeMe-Staff-1" },
+  { "id": 2, "email": "ada@example.com", "name": "Ada Lovelace", "role": "guest",
+    "password_hash": "", "initial_password": "ChangeMe-Guest-1" }
+]
