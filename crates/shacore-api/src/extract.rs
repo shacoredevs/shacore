@@ -1,7 +1,7 @@
 //! Typed request extraction helpers.
 //!
 //! **Query strings**: nothing new here on purpose — use axum's own
-//! [`axum::extract::Query`](axum::extract::Query) directly (reachable as
+//! [`axum::extract::Query`] directly (reachable as
 //! `shacore::api::axum::extract::Query` through the facade). It already
 //! does exactly what Encore's `Query<T>` does — deserialize matching
 //! fields from the query string via `serde` — and reimplementing it

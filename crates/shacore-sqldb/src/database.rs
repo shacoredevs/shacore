@@ -1,4 +1,4 @@
-//! [`Database`](crate::database::Database): a Postgres connection handle
+//! [`Database`]: a Postgres connection handle
 //! with environment-driven configuration.
 
 use shacore_core::error::ShacoreError;

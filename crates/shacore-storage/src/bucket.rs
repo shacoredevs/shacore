@@ -1,5 +1,5 @@
-//! [`Bucket`](crate::bucket::Bucket): a thin, provider-agnostic wrapper
-//! around [`object_store::ObjectStore`](object_store::ObjectStore).
+//! [`Bucket`]: a thin, provider-agnostic wrapper
+//! around [`object_store::ObjectStore`].
 
 use crate::config::StorageConfig;
 use bytes::Bytes;
