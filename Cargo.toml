@@ -67,7 +67,7 @@ serde         = { version = "1.0", features = ["derive"] }
 serde_json    = "1.0"
 axum          = { version = "0.7", features = ["multipart"] }
 axum-extra    = { version = "0.9", features = ["cookie"] }
-garde         = { version = "0.22", features = ["full"] }
+garde         = { version = "0.23", features = ["full"] }
 futures-util  = "0.3"
 chrono        = { version = "0.4", default-features = false, features = ["std", "clock"] }
 croner        = "5"
