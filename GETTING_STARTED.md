@@ -977,8 +977,8 @@ shacore run
 
 Builds and runs every binary in the workspace together, each assigned its own port
 (`SHACORE_BIND_ADDR`, auto-incrementing from `8080`), with each service's stdout/
-stderr prefixed `[service-name]`. `examples/quantum-portfolio-api` alongside
-`examples/mvp-api-service` is a two-service workspace (the quantum one is a placeholder that only serves `/healthz`/`/readyz` today) — `PROJECT_STRUCTURES.md`
+stderr prefixed `[service-name]`. `examples/tier2-hotel-booking` and
+`examples/tier3-ecommerce-platform` show multi-service workspaces in action — `PROJECT_STRUCTURES.md`
 has a short workspace example, and **`SHACORE_APP_STRUCTURE.md`** is the full guide to laying out
 single-service, one-directory-per-service and grouped applications (verify yours with `shacore check`).
 
@@ -994,7 +994,7 @@ curl localhost:8080/healthz
 
 `CLOUD.md` covers containerizing with the repo's `Dockerfile`, the Kustomize `k8s/`
 layout (dev + production overlays), and what's automated today (CI, image builds)
-versus manual (cluster deploys, until `shacore-cloud` is real). `CLI_DESIGN.md`
-explains the CLI's scope — what it does today and what's deliberately deferred, and
-why. `PROJECT_STRUCTURES.md` has the full single-service and microservices-workspace
+versus manual (cluster deploys via `kustomize`/`kubectl`). `CLI_DESIGN.md`
+explains the CLI's scope — what it does and what is deliberately out of
+scope. `PROJECT_STRUCTURES.md` has the full single-service and microservices-workspace
 layouts this guide builds toward.

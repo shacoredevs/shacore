@@ -1,7 +1,7 @@
 # Shipping shacore to the cloud
 
-This describes the current (manual/scripted) deployment path, and how it
-maps onto what `shacore-cloud` is meant to automate once it's implemented.
+This describes the deployment path for shacore services using Docker,
+Kubernetes, and GitHub Actions.
 
 ## The pipeline, today
 
@@ -18,8 +18,8 @@ maps onto what `shacore-cloud` is meant to automate once it's implemented.
 
 1. **Local**: `docker compose up --build` runs the service against real
    Postgres/Redis containers — the same infra shape it'll see in the
-   cluster, not mocks. This is the manual stand-in for `shacore dev`
-   (see `shacore-cli/src/dev_server`, currently a TODO).
+   cluster, not mocks. `shacore dev` brings up this same compose stack
+   in the background.
 2. **CI on every push/PR** (`ci.yml`): compiles, tests, lints. `docker.yml`
    additionally builds (not pushes) the image on PRs, so a broken
    `Dockerfile` fails before merge, not on deploy day.
@@ -71,32 +71,3 @@ ALB/Cloud Load Balancer-specific resource. When you pick a target:
 | GCP (GKE) | Use Workload Identity instead of a static `KUBE_CONFIG` secret; GKE Ingress or keep nginx |
 | Azure (AKS) | AKS-managed nginx add-on or App Gateway Ingress Controller |
 | Self-hosted / bare metal | What's here now works close to as-is |
-
-## Where `shacore-cloud` fits
-
-Everything above is hand-authored YAML plus hand-written workflow logic.
-That's exactly the gap `crates/shacore-cloud` (see `manifests::generate()`)
-is meant to close — the long-term vision from the original design doc:
-
-> Connects git pushes to automated provisioning, telemetry monitoring,
-> tracing, and secret management.
-
-Concretely, the intended progression:
-
-1. **Now**: `k8s/base` and `k8s/overlays/*` are static, hand-maintained.
-2. **Next**: `shacore-cloud::manifests::generate()` starts *emitting* these
-   same manifests from the infra metadata `shacore-macro` already collects
-   at compile time (`#[shacore::api]` registrations, plus a future
-   `#[shacore::database]`/`#[shacore::pubsub]` attribute set) — so a
-   Postgres dependency declared in Rust source becomes a `StatefulSet` +
-   `Secret` reference without anyone hand-writing YAML.
-3. **Later**: `shacore deploy` (currently a TODO stub in
-   `shacore-cli/src/commands/cloud.rs`) replaces `deploy.yml`'s manual
-   `kustomize`/`kubectl` calls entirely — the CLI generates the manifests,
-   diffs against cluster state, and applies, all from one command, with
-   `shacore-cloud` as the library it calls into.
-
-Until step 2 exists, the hand-written manifests here are the reference
-implementation of what the generator needs to reproduce — keep `k8s/base`
-as the ground truth to test the generator's output against once it exists,
-rather than deleting it.

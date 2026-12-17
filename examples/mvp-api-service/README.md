@@ -294,9 +294,9 @@ Schema comes from `migrations/*.sql`, embedded and applied at startup by
 ## What this example deliberately doesn't show
 - Uploading to real cloud storage (S3/GCS/Azure) — `shacore-storage`'s own `README.md`
   covers that; swapping it in here is a one-line change (see above).
-- Running alongside another service in the same workspace — see
-  `examples/quantum-portfolio-api` and `GETTING_STARTED.md`'s
-  "Running more than one service" section.
+- Running several services together in one workspace — see
+  `examples/tier2-hotel-booking`, `examples/tier3-ecommerce-platform`, and
+  `GETTING_STARTED.md`'s "Running more than one service" section.
 
 ## License
 

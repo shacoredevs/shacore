@@ -1,21 +1,21 @@
 //! shacore CLI entrypoint.
 //!
 //! Subcommands: `shacore app create`, `shacore dev`, `shacore run`,
-//! `shacore build`, `shacore deploy`, `shacore sdk`, `shacore check`, `shacore auth`. This
+//! `shacore build`, `shacore sdk`, `shacore check`. This
 //! binary is the local orchestration layer: it scaffolds new services,
 //! drives Docker-based infra emulators, runs one or many service
 //! binaries locally, invokes the compile-time macro/AST introspection
-//! pipeline, and talks to `shacore-cloud` for deployment.
+//! pipeline.
 //!
 //! See `CLI_DESIGN.md` at the workspace root for which commands are in
 //! scope today and, deliberately, which Encore-CLI-inspired commands are
-//! not — most need cloud/daemon infrastructure shacore doesn't have yet.
+//! not — most need hosted infrastructure or a background daemon that shacore doesn't use.
 //!
 //! Install with `cargo install shacore-cli`; the installed binary is
 //! named `shacore` (see the `[[bin]]` section of this crate's
 //! `Cargo.toml`).
 
-/// Subcommand implementations: `app`, `dev`, `run`, `build`, `sdk`, `deploy`/`auth`.
+/// Subcommand implementations: `app`, `dev`, `run`, `build`, `sdk`, `check`.
 mod commands;
 
 /// OpenAPI/SDK generation, invoked by `shacore build` and `shacore sdk`.
@@ -56,8 +56,6 @@ enum Commands {
     Run,
     /// Build the application and generate an OpenAPI spec
     Build,
-    /// Deploy to a configured cloud environment
-    Deploy,
     /// Generate a typed client SDK from the service's OpenAPI spec
     Sdk {
         /// Target language (only `typescript` today).
@@ -78,13 +76,11 @@ enum Commands {
         /// Application root (defaults to the current directory).
         path: Option<std::path::PathBuf>,
     },
-    /// Manage authentication with shacore cloud
-    Auth,
 }
 
 /// `shacore app` subcommands. Only `create` is implemented today — see
 /// `CLI_DESIGN.md` for why `clone`/`init`/`link` (Encore's other three)
-/// all need `shacore-cloud` to actually exist first, and aren't stubbed
+/// all need a hosted control plane first, and aren't stubbed
 /// here rather than being present-but-nonfunctional.
 #[derive(Subcommand)]
 enum AppCommands {
@@ -124,9 +120,7 @@ async fn main() -> anyhow::Result<()> {
         Commands::Dev => commands::dev::run(),
         Commands::Run => commands::run::run().await,
         Commands::Build => commands::build::run(),
-        Commands::Deploy => commands::cloud::deploy(),
         Commands::Sdk { lang, out, spec } => commands::sdk::run(&lang, &out, spec.as_deref()),
         Commands::Check { path } => commands::check::run(path.as_deref()),
-        Commands::Auth => commands::cloud::auth(),
     }
 }

@@ -31,8 +31,7 @@ jobs:
 
   # ---------------------------------------------------------------------
   # Baseline compile check across the whole workspace with every feature
-  # turned on at once. This alone would have caught last week's missing
-  # `anyhow` dependency in shacore-ai.
+  # turned on at once.
   # ---------------------------------------------------------------------
   check:
     name: Compile check (all features)
@@ -44,10 +43,9 @@ jobs:
       - run: cargo check --workspace --all-targets --all-features
 
   # ---------------------------------------------------------------------
-  # Per-feature compile check. `shacore` is almost entirely optional
-  # features (api/corexx/ai/net/game/iot/cloud); "all-features" above
-  # would NOT have caught a bug that only breaks e.g. `--features ai`
-  # in isolation, or a missing `dep:` gate. cargo-hack checks every
+  # Per-feature compile check. `shacore` exposes optional
+  # features; "all-features" above would NOT have caught a bug that only
+  # breaks with one feature in isolation, or a missing `dep:` gate. cargo-hack checks every
   # feature on its own, and every power-set combination for the facade
   # crate specifically, since that's the crate consumers actually depend
   # on with a subset of features.

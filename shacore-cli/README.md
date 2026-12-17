@@ -1,8 +1,7 @@
 # shacore-cli
 
-The `shacore` developer CLI for [shacore](../ABOUT_SHACOREDEV.md), the Rust-native engine for
-the agentic and cloud era: `shacore dev`, `shacore build`, `shacore
-deploy`, `shacore sdk`, `shacore check`, `shacore auth`.
+The `shacore` developer CLI: `shacore app create`, `shacore dev`, `shacore run`,
+`shacore build`, `shacore sdk`, `shacore check`.
 
 Install with:
 
@@ -12,7 +11,7 @@ cargo install shacore-cli
 
 This drives local infrastructure emulation, the compile-time
 macro/AST introspection pipeline that generates OpenAPI specs and client
-SDKs, and deployment to a configured cloud environment.
+SDKs.
 
 ## License
 

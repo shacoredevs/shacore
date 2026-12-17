@@ -2,8 +2,8 @@
 #
 # Builds any single binary crate in the shacore workspace into a minimal,
 # distroless runtime image. Which crate/binary gets built is a build arg,
-# so this one Dockerfile serves shacore-cli, mvp-api-service, and
-# quantum-portfolio-api without duplication:
+# so this one Dockerfile serves shacore-cli and mvp-api-service
+# without duplication:
 #
 #   docker build --build-arg PACKAGE=mvp-api-service --build-arg BIN=mvp-api-service \
 #     -t shacore/mvp-api-service .
@@ -13,7 +13,7 @@
 #
 # Uses cargo-chef so `cargo build`'s dependency graph is cached in its own
 # Docker layer: editing application code does NOT re-download/re-compile
-# every third-party crate (tokio, axum, wgpu, ...) on every build.
+# every third-party crate (tokio, axum, sqlx, ...) on every build.
 
 ARG RUST_VERSION=1.97
 

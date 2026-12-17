@@ -59,8 +59,8 @@ struct ContextInner {
     /// Postgres connection means depending on a Postgres driver, which
     /// has no business being a transitive dependency of every shacore
     /// service regardless of whether it touches a database. That
-    /// belongs in `shacore-api` (or a future dedicated `shacore-db`
-    /// crate) as its own `Context`-extension type, not bolted onto the
+    /// belongs in `shacore-api` (or a dedicated database crate such as
+    /// `shacore-sqldb`) as its own handle, not bolted onto the
     /// kernel everything depends on.
     config: Config,
 

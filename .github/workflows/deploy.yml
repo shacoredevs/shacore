@@ -3,8 +3,7 @@ name: Deploy
 # Deploys the currently-published image for a given tag to a Kubernetes
 # cluster via kustomize. Deliberately NOT automatic on every push to main —
 # shipping to a real cluster should be a conscious action (or at minimum an
-# environment-gated approval) until shacore-cloud's provisioning pipeline
-# replaces this by hand.
+# environment-gated approval).
 on:
   workflow_dispatch:
     inputs:

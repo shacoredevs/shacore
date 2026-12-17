@@ -1,22 +1,13 @@
 //! # shacore
 //!
-//! **The Rust-native engine for the agentic and cloud era.** `shacore` is the public
-//! facade crate for the shacore workspace. Today it is a secure, high-level backend
-//! framework in the spirit of encore.dev's "infrastructure-from-code" model, built on
-//! compile-time macro introspection instead of external static analysis. It is designed to
-//! grow into a foundation for AI and agents, cloud engineering and operations, embedded
-//! systems, robotics and IoT, game engines, and quantum-classical computing. See
-//! `ABOUT_SHACOREDEV.md` in the repository root for the mission, values and roadmap.
+//! `shacore` is the public facade crate for the shacore workspace — a
+//! Rust-native, secure-by-default backend framework in the spirit of
+//! encore.dev's "infrastructure-from-code" model, built on compile-time
+//! macro introspection instead of external static analysis.
 //!
 //! This crate itself contains almost no logic. Its entire job is to be the
 //! single, stable dependency a consumer adds to their `Cargo.toml`, with
-//! every domain (web API, AI/agents, quantum computing, networking, game
-//! servers, IoT, cloud provisioning) re-exported behind an explicit,
-//! independently-versionable Cargo feature flag. This is the "domain
-//! inversion" half of the architecture described in the workspace's
-//! design docs: every domain crate depends *inward* on [`shacore_core`],
-//! never on each other, and never on this facade — so enabling one domain
-//! never pulls the others in transitively.
+//! each capability re-exported behind an explicit Cargo feature flag.
 //!
 //! # Quickstart
 //!
@@ -32,7 +23,7 @@
 //! # }
 //! ```
 //!
-//! Enable the domains you need in `Cargo.toml`:
+//! Enable what you need in `Cargo.toml`:
 //!
 //! ```toml
 //! [dependencies]
@@ -46,16 +37,7 @@
 //!   once this feature is enabled. (Not a doc-link here on purpose — this
 //!   paragraph is rendered even when building docs with `api` disabled, and
 //!   `crate::api` doesn't exist in that build.)
-//! - `full` — every domain feature currently published (today: just `api`;
-//!   will grow as `corexx`/`ai`/`net`/`game`/`iot`/`cloud` each
-//!   independently reach a publishable state).
-//!
-//! Domains not yet listed above (quantum computing, AI/agents, low-latency
-//! networking, game servers, IoT, cloud provisioning) exist as crates in
-//! the workspace already, but are intentionally excluded from this
-//! facade's dependency graph until each is independently documented,
-//! tested, and published — see the workspace root `CLOUD.md` and each
-//! crate's own `publish` field in `Cargo.toml`.
+//! - `full` — every feature currently published (today: just `api`).
 
 #![deny(missing_docs)]
 

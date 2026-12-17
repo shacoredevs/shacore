@@ -2,33 +2,24 @@
 
 ![CI](https://github.com/shacoredevs/shacore/actions/workflows/ci.yml/badge.svg)
 
-**The Rust-native engine for the agentic and cloud era.** Describe your system once, in
-Rust, and let the compiler derive the APIs, the infrastructure, the clients and the guard
-rails — for the services, agents, devices and simulations you build.
-
-shacore starts as a **secure backend framework** (that is the working MVP today) and is
-designed to grow into a foundation for **AI & agents, cloud engineering & operations,
-embedded systems, robotics & IoT, game engines, and quantum-classical computing** — all
-unified under one Cargo workspace and one shared kernel, with Screaming Architecture &
-Domain Inversion.
+A Rust-native, secure-by-default backend framework with infrastructure-from-code: describe
+your service once, in Rust, and let the compiler derive the routes, the OpenAPI spec, the
+clients and the guard rails.
 
 Inspired by the "Infrastructure-from-Code" model (à la encore.dev), reimplemented with
 Rust's compile-time guarantees: procedural macros extract API/infra metadata at compile
 time instead of relying on external static analysis of a dynamic language.
 
-> **Who, why, and where this is going:** [`ABOUT_SHACOREDEV.md`](./ABOUT_SHACOREDEV.md)
-> (mission, values, roadmap, community, contacts) ·
-> [`SHACORE_BUSINESS_PLAN.md`](./SHACORE_BUSINESS_PLAN.md) ·
-> [`SHACORE_ORGANIZATION_PLAN.md`](./SHACORE_ORGANIZATION_PLAN.md) *(both are sample plans)*
+> **About the project** (mission, values, community, contacts):
+> [`ABOUT_SHACOREDEV.md`](./ABOUT_SHACOREDEV.md)
 
 ## Why shacore
 
-* **Built for people *and* agents.** Typed routes, generated OpenAPI and SDKs, and explicit
-  permissions make a service legible to machines as well as humans.
+* **Machine-readable by design.** Typed routes, generated OpenAPI and SDKs, and explicit
+  permissions make a service legible to tools as well as humans.
 * **Secure by default.** Routes are private unless marked `public`; misconfiguration stops
   start-up; every security claim points at a test.
-* **One kernel, many domains.** Each domain crate depends inward on `shacore-core`, never
-  on a sibling, so enabling one never pulls in the others.
+* **One dependency.** Applications depend on the `shacore` facade crate only.
 * **Honest about maturity.** What is verified and what is not is documented in
   [`PRODUCTION.md`](./PRODUCTION.md) and [`SECURITY.md`](./SECURITY.md).
 
@@ -37,7 +28,7 @@ time instead of relying on external static analysis of a dynamic language.
 | Path | Purpose |
 | --- | --- |
 | `shacore-cli/` | Developer CLI (`shacore app create`, `shacore dev`, `shacore run`, `shacore build`, ...) |
-| `crates/shacore` | Public facade crate — re-exports domains behind feature flags |
+| `crates/shacore` | Public facade crate — the one dependency applications add |
 | `crates/shacore-core` | Shared kernel: context, telemetry, error handling, async primitives |
 | `crates/shacore-macro` | Proc-macro engine (`#[shacore::api]`, `#[shacore::service]`) |
 | `crates/shacore-api` | Web services / HTTP engine (Axum + Hyper) |
@@ -46,22 +37,14 @@ time instead of relying on external static analysis of a dynamic language.
 | `crates/shacore-cache` | Cache primitive (`Cache`) — Redis or in-memory, via the `redis` crate |
 | `crates/shacore-cron` | Scheduled jobs (`Scheduler`) — interval + cron expressions, overlap protection, optional once-per-tick across replicas |
 | `crates/shacore-pubsub` | Typed pub/sub (`PubSub`/`Topic`) — at-least-once, retries, dead letters; Redis Streams or in-memory |
-| `crates/shacore-corexx` | Quantum-classical hybrid engine *(scaffold)* |
-| `crates/shacore-ai` | AI & agents: LLM orchestration, vector store, agent tool runtime *(scaffold)* |
-| `crates/shacore-net` | gRPC / QUIC / low-latency binary messaging *(scaffold)* |
-| `crates/shacore-game` | Game servers, simulation & state replication *(scaffold)* |
-| `crates/shacore-iot` | Edge, embedded, IoT & robotics (`no_std`-friendly) primitives *(scaffold)* |
-| `crates/shacore-cloud` | Cloud & cloud operations: Infrastructure-from-Code / Kubernetes provisioner *(scaffold)* |
 | `examples/` | Reference implementations |
 
 ## Status
 
-MVP focus: `shacore-api` + `shacore-cli`, plus three infrastructure primitives
-(`shacore-storage`, `shacore-sqldb`, `shacore-cache`), plus background-work primitives (`shacore-cron`, `shacore-pubsub`). Everything else is scaffolded
-but intentionally inert until the later phases of the roadmap — the phased plan for
-agents, cloud automation, edge/IoT, game, networking and quantum is in
-[`ABOUT_SHACOREDEV.md`](./ABOUT_SHACOREDEV.md#8-roadmap). A scaffold is only exposed through
-the `shacore` facade once it is documented, tested and independently publishable.
+Pre-release (0.1.0). The framework (`shacore-core`, `-macro`, `-api`, the `shacore` facade
+and `shacore-cli`) is what is being prepared for publishing. The infrastructure crates
+(`shacore-storage`, `shacore-sqldb`, `shacore-cache`, `shacore-cron`, `shacore-pubsub`) are
+working and tested but not published yet; the examples use them by path.
 
 ## Community, support and contact
 
@@ -79,9 +62,8 @@ confirmed with a real `curl` command and its actual output. If you haven't used 
 before, start there, not here.
 
 `examples/mvp-api-service` is the finished version of that same walkthrough — every
-feature wired up together in one real, running service — and `examples/quantum-portfolio-api`
-shows the multi-service-workspace shape. Both are described in more depth in each
-example's own `README.md`.
+feature wired up together in one real, running service. It is described in more depth in
+its own `README.md`.
 
 Three more examples follow the three layouts in `SHACORE_APP_STRUCTURE.md` and are written
 for beginners (heavily commented, each with a `scripts/smoke.sh`): a single-service
@@ -106,10 +88,10 @@ builds, cloud storage).
 cargo build --workspace
 ```
 
-Individual domains are opt-in via features on the `shacore` facade crate, e.g.:
+Individual capabilities are opt-in via features on the `shacore` facade crate, e.g.:
 
 ```toml
-shacore = { version = "0.1", features = ["api", "ai"] }
+shacore = { version = "0.1", features = ["api"] }
 ```
 
 ## CI/CD
@@ -171,8 +153,7 @@ kustomize build k8s/overlays/dev
   dependency-layer caching, `distroless` runtime) reused across every
   binary crate in the workspace.
 - **`docker-compose.yml`** — the local infra stack (Postgres, Redis) a
-  service expects; the manual stand-in for `shacore dev` until
-  `shacore-cli/src/dev_server` is implemented.
+  service expects, brought up by `shacore dev`.
 - **`k8s/`** — Kustomize base + `dev`/`production` overlays (Deployment,
   Service, HPA, PodDisruptionBudget, Ingress+TLS for prod).
 - **`.github/workflows/docker.yml`** — builds & pushes multi-arch images to
@@ -180,8 +161,7 @@ kustomize build k8s/overlays/dev
 - **`.github/workflows/deploy.yml`** — manually-triggered, environment-gated
   deploy to a cluster via `kustomize`/`kubectl`.
 
-Full writeup — including why CD is manual for now and how this maps onto
-`shacore-cloud`'s eventual automated provisioning — is in **[`CLOUD.md`](./CLOUD.md)**.
+Full writeup — including why CD is manual for now — is in **[`CLOUD.md`](./CLOUD.md)**.
 
 ## The `shacore` CLI
 
@@ -194,7 +174,7 @@ shacore check                    # verify the app layout rules
 ```
 
 Design rationale — including which Encore-CLI-inspired commands are
-deliberately *not* implemented yet, and why — is in
+deliberately *not* provided, and why — is in
 **[`CLI_DESIGN.md`](./CLI_DESIGN.md)**.
 
 ## Using `shacore-api` in your own project

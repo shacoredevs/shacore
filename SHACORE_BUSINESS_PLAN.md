@@ -1,4 +1,4 @@
-# shacore.dev: Sample Business Plan
+# shacore.dev: Sample Business Plan (MVP Focus)
 
 > **This is a sample / planning template.** Every figure, price, headcount and date in
 > this document is an **illustrative assumption** for discussion, not a forecast, a
@@ -15,7 +15,7 @@
 
 1. [Executive summary](#1-executive-summary)
 2. [Problem and opportunity](#2-problem-and-opportunity)
-3. [Product and roadmap](#3-product-and-roadmap)
+3. [Product scope (MVP)](#3-product-scope-mvp)
 4. [Market and customers](#4-market-and-customers)
 5. [Competitive landscape](#5-competitive-landscape)
 6. [Business model](#6-business-model)
@@ -32,62 +32,57 @@
 
 ## 1. Executive summary
 
-**shacore.dev** builds an open-source, Rust-native platform that starts as a secure
-backend framework and grows into a foundation for **AI agents, cloud engineering and
-operations, embedded/IoT and robotics, game servers and quantum-classical computing**.
+**shacore.dev** builds an open-source, Rust-native backend framework focused on **secure
+by default APIs, compile-time contract extraction, and zero-ceremony developer
+tooling**.
 
-**The core is free and stays free** (MIT OR Apache-2.0). The business earns revenue from
-what teams will pay for *around* it:
+**The open framework is free and stays free** (MIT OR Apache-2.0). A commercial
+sustainability model around the MVP can focus on services teams pay for around it:
 
-1. **shacore Cloud**: managed deployment and operations, derived from the code
-   (`shacore deploy`, provisioning, secrets, observability).
-2. **Support and services**: subscriptions, training, architecture reviews, migrations.
-3. **Enterprise add-ons**: SSO and audit tooling, compliance packs, fleet and device
-   management, agent governance.
-4. **Sponsorship and grants** to fund the open core.
+1. **Support subscriptions**: security advisories, upgrade guidance, SLAs, architecture
+   reviews for teams running `shacore` in production.
+2. **Professional services and training**: onboarding, migrations to Rust/shacore,
+   custom integrations, security hardening reviews.
+3. **Managed deployment and enterprise tooling (optional later add-on)**: hosted
+   operations, SSO/audit tooling, and compliance support built around standard Docker and
+   Kubernetes deployments.
+4. **Sponsorship and grants** to fund maintainer time and security audits.
 
-**Where we stand.** The backend framework, CLI and infrastructure primitives exist and are
-tested; the AI, cloud, IoT, game, networking and quantum crates are scaffolds. Containers,
-Kubernetes assets and CI have been written but not yet exercised on real infrastructure.
-Nothing has been published to crates.io. The plan below is staged to respect that.
+**Where we stand.** The MVP framework crates (`shacore-core`, `shacore-macro`,
+`shacore-api`, `shacore`, `shacore-cli`) and the five workspace infrastructure primitives
+(`shacore-storage`, `shacore-sqldb`, `shacore-cache`, `shacore-cron`, `shacore-pubsub`)
+are implemented and locally tested. Container builds, Kubernetes manifests, CI workflows
+on GitHub and real cloud storage integrations still need live verification, and nothing
+has been published to crates.io yet.
 
 ## 2. Problem and opportunity
 
 | Pain | Who feels it |
 | --- | --- |
-| Infrastructure config drifts from the code that needs it; teams hand-write YAML. | Backend and platform engineers |
-| Secure defaults are optional in most frameworks; one forgotten check is an incident. | Security teams, regulated industries |
-| AI agents need typed, permissioned, auditable interfaces to systems, and most APIs are not designed for that. | Teams adopting agents |
-| Each domain (cloud, device, game, simulation) uses a different toolchain and security model. | Companies shipping across the stack |
-| Rust is increasingly chosen for safety and performance but has less "batteries-included" backend tooling than other ecosystems. | Rust adopters |
+| Teams hand-wire boilerplate across web routers, auth, validation, rate limiting, metrics and OpenAPI specs. | Rust backend engineers |
+| Security defaults are opt-in in many frameworks; one missed guard or leaked 5xx detail creates an incident. | Security-conscious engineering teams |
+| API specs and client SDKs drift from server handlers. | Full-stack and API teams |
+| Multi-service Rust workspaces lack opinionated structure validation and local runner ergonomics. | Platform and startup teams |
 
-**Opportunity:** be the integrated, trustworthy, Rust-native option, with an honest,
-evidence-backed security story, in the period where agentic software and cloud automation
-are both growing quickly.
+**Opportunity:** offer a cohesive, batteries-included, secure-by-default Rust backend
+framework with an honest, test-backed security posture.
 
-## 3. Product and roadmap
+## 3. Product scope (MVP)
 
-### 3.1 Product pillars
-
-| Pillar | Description | State |
+| Offering | Description | State |
 | --- | --- | --- |
-| **shacore Framework** | API engine, macros, OpenAPI, auth, infra primitives, CLI | Working (pre-release) |
-| **shacore Cloud** | Manifest generation, `shacore deploy`, secrets, telemetry, environments | Scaffold |
-| **shacore Agents** | Agent tool runtime: permissioned tools, audit, approval hooks, MCP | Scaffold |
-| **shacore Edge** | `no_std` embedded/IoT primitives, device-to-cloud protocol, OTA patterns | Scaffold |
-| **shacore Realtime** | QUIC/gRPC networking, game server and state replication | Scaffold |
-| **shacore Quantum** | Quantum-classical hybrid optimisation engine | Scaffold |
+| **shacore Framework** (`shacore`, `-core`, `-macro`, `-api`) | Axum/Hyper HTTP engine, proc-macro route/auth/service registration, private-by-default guards, JWT/Argon2id/CSRF, rate limits, metrics, OpenAPI 3, `ServiceClient` | Working (pre-release 0.1.0) |
+| **shacore CLI** (`shacore-cli`) | `app create`, `dev`, `run`, `build`, `sdk` (TypeScript), `check` | Working (pre-release 0.1.0) |
+| **Infrastructure primitives** (`shacore-storage`, `-sqldb`, `-cache`, `-cron`, `-pubsub`) | Object storage, Postgres, Redis/memory cache, scheduled jobs, typed pub/sub | Working (`publish = false`) |
+| **Deployment templates** | Multi-stage `Dockerfile`, `docker-compose.yml`, Kustomize `k8s/` overlays, GitHub workflows | Written, awaiting live verification |
 
-### 3.2 Phasing
+### Near-term MVP priorities
 
-| Phase | Focus | Commercial relevance |
-| --- | --- | --- |
-| 1. Foundation | Publish core crates, verify CI/Docker/k8s/cloud-storage, real readiness checks | Credibility and adoption; no revenue |
-| 2. Platform | Facade re-exports, SDK languages, distributed limits, asymmetric JWT, manifest generator | Design partners; first paid support |
-| 3. Agents and Cloud | Agent runtime, `shacore deploy`, managed hosting beta | First recurring revenue (Cloud, Enterprise) |
-| 4. Beyond the server | Edge, Realtime, Quantum crates | New verticals; partner and licensing revenue |
-
-Each domain is released only when documented, tested and independently publishable.
+1. Verify GitHub Actions CI (`fmt`, `check`, `feature-matrix`, `clippy`, `test`, `doc`,
+   `audit`, `deny`), Docker builds, Kubernetes overlays, and real cloud object storage.
+2. Publish the five MVP crates to crates.io in dependency order (`shacore-core`,
+   `shacore-macro`, `shacore-api`, `shacore`, `shacore-cli`).
+3. Harden readiness checks (`/readyz`) and gather feedback from early adopters.
 
 ## 4. Market and customers
 
@@ -96,94 +91,74 @@ Each domain is released only when documented, tested and independently publishab
 
 ### Target segments (in priority order)
 
-| # | Segment | Why they buy | Entry product |
+| # | Segment | Why they adopt | Entry product |
 | --- | --- | --- | --- |
-| 1 | **Rust-first startups and scale-ups** building APIs | Speed to a secure, documented service | Framework (free) then support |
-| 2 | **Platform / DevOps teams** tired of YAML drift | Code-derived deployments | Cloud |
-| 3 | **AI-product teams** exposing systems to agents | Governed, typed tool interfaces | Agents (+ Enterprise) |
-| 4 | **IoT, robotics and embedded teams** with cloud back ends | One toolchain from device to cloud | Edge |
-| 5 | **Game studios and simulation teams** | Safe, fast authoritative servers | Realtime |
-| 6 | **Research and optimisation teams** | Hybrid quantum-classical workflows | Quantum |
+| 1 | **Rust-first startups and scale-ups** building web APIs | Speed to a secure, documented service with minimal dependencies | Framework + CLI (free), then support |
+| 2 | **Backend teams migrating performance- or safety-critical APIs to Rust** | Predictable performance, private-by-default auth, OpenAPI/TS client generation | Training, services, support |
+| 3 | **Regulated or security-focused engineering orgs** | Test-verified security headers, panic containment, error redaction, `cargo audit`/`deny` | Enterprise support, audits |
 
 ### Personas
 
 - **Priya, backend engineer.** Wants endpoints that are secure by default and an SDK she
-  doesn't hand-write.
-- **Marcus, platform lead.** Wants deployments generated from source and an audit trail.
-- **Aiko, AI product lead.** Needs agents to call internal systems with least privilege
-  and full logs.
-- **Tomás, embedded engineer.** Wants shared types between firmware and the cloud service.
+  does not hand-write.
+- **Marcus, platform lead.** Wants standard containers, Kubernetes manifests, Prometheus
+  metrics and structured JSON logs without bespoke glue.
 
 ## 5. Competitive landscape
 
 | Alternative | Strength | shacore's angle |
 | --- | --- | --- |
-| Encore (TypeScript/Go) | Mature infrastructure-from-code and cloud | Rust-native, compile-time macros, permissive licence, no required control plane |
-| Axum / Actix / Rocket | Excellent HTTP building blocks | Higher-level: secure defaults, OpenAPI/SDKs, infra primitives, CLI |
-| Spring / NestJS / Rails | Huge ecosystems | Memory safety, performance, small footprint |
-| Terraform / Pulumi / Crossplane | Infra provisioning | Derive infra from application code |
-| Agent frameworks (Python/TS) | Fast prototyping of agents | Typed, governed tool surfaces on a safe runtime |
+| Encore (TypeScript/Go) | Mature infrastructure-from-code workflow | Rust-native, compile-time proc-macros, MIT/Apache-2.0, no required control plane or daemon |
+| Axum / Actix / Rocket | Flexible, mature HTTP building blocks | Higher-level batteries: private-by-default routing, OpenAPI + TS SDK, production hardening out of the box |
+| Spring / NestJS / Rails | Large ecosystems | Rust memory safety, low footprint, compile-time checks |
 
-**Honest positioning:** shacore is early and will not out-feature mature ecosystems soon.
-The wedge is *secure-by-default, evidence-backed, Rust-native, and one kernel across
-domains*.
+**Honest positioning:** shacore is early (0.1.0) and deliberately focuses on doing one
+thing well — a secure, cohesive Rust backend API framework.
 
 ## 6. Business model
 
 ### 6.1 Open-core principles
 
-- The framework and all libraries needed to build and self-host remain MIT/Apache-2.0.
-- Paid products add *operations, governance and support*, never remove open features.
-- Anything that is a security fix goes to the open core first.
+- The framework, CLI and libraries needed to build and self-host remain MIT/Apache-2.0.
+- Paid offerings cover **support, services and operational tooling**, never removing
+  open-source security or framework features.
+- Security fixes always land in the open repository first.
 
 ### 6.2 Revenue streams (illustrative pricing)
 
 | Stream | Offering | Illustrative price |
 | --- | --- | --- |
-| **Community** | Framework, CLI, docs, community support | Free |
-| **Support: Standard** | Business-hours support, security advisories, upgrade guidance | \$500 to \$2,000 per month |
-| **Support: Enterprise** | 24/7, named engineer, SLA, architecture reviews | \$5,000 to \$25,000 per month |
-| **Cloud: Developer** | Managed deploy, 1 environment, shared infra | Free tier, then usage-based |
-| **Cloud: Team** | Multiple environments, secrets, observability, previews | About \$25 per seat per month plus usage |
-| **Cloud: Enterprise** | SSO/SAML, audit logs, private networking, dedicated clusters | Custom (annual contract) |
-| **Agent Governance add-on** | Policy engine, approval workflows, audit export | Per-agent or per-seat; custom |
-| **Services** | Training, migration, design reviews, custom integrations | \$1,500 to \$2,500 per day |
-| **Sponsorship / grants** | GitHub Sponsors, foundation and corporate grants | Variable |
-| **Marketplace (later)** | Certified plugins and templates, revenue share | 15% to 30% share |
+| **Community** | Open-source crates, CLI, docs, community support | Free |
+| **Support: Standard** | Business-hours support, security advisories, upgrade help | \$500 to \$2,000 per month |
+| **Support: Enterprise** | 24/7 SLA, named engineer, architecture & security reviews | \$5,000 to \$25,000 per month |
+| **Services & training** | Team onboarding, API migrations, custom examples/templates | \$1,500 to \$2,500 per day |
+| **Hosted / Team ops (optional later)** | Managed observability, previews, or enterprise compliance packs | Custom / per-seat |
+| **Sponsorship / grants** | GitHub Sponsors, foundation and ecosystem grants | Variable |
 
 ### 6.3 Unit economics to validate
 
-- Average Team account: 8 seats, about \$200 per month plus about \$150 usage.
-- Gross margin target on Cloud: 65% to 75% at scale (hosting is the main cost).
-- Support attach rate among Cloud Enterprise accounts: target above 50%.
+- Support attach rate and willingness to pay for Rust API migrations and security reviews.
+- Cost of third-party security audits relative to early sponsorship and services income.
 
 ## 7. Go-to-market
 
-1. **Earn trust in public.** Keep the "verified / not verified" documents current;
-   publish a first third-party security review; publish reproducible benchmarks.
-2. **Teach.** Tutorials, the three tier examples, conference talks, a regular blog.
-3. **Land through developers.** `cargo install shacore-cli`, a 10-minute guide, templates.
-4. **Design partners.** 5 to 10 teams in segments 1 to 3 get direct engineering access in
-   return for feedback and case studies.
-5. **Ecosystem.** Integrations with Kubernetes, major clouds, Postgres/Redis providers,
-   observability stacks and agent protocols (MCP).
-6. **Community.** Discussions, chat, office hours, contributor programme, sponsor
-   recognition.
-7. **Channel partners (later).** Consultancies and cloud marketplaces.
-
-**Funnel:** discover, try, ship a service, adopt in production, buy support or Cloud,
-expand to other domains.
+1. **Publish and verify.** Ship the 0.1.0 crates to crates.io and verify CI, Docker and
+   Kubernetes paths openly.
+2. **Earn trust with evidence.** Keep [`PRODUCTION.md`](./PRODUCTION.md) and
+   [`SECURITY.md`](./SECURITY.md) honest; commission a third-party security review when
+   funded.
+3. **Developer onboarding.** `cargo install shacore-cli`, [`GETTING_STARTED.md`](./GETTING_STARTED.md),
+   and the Tier 1–3 example applications.
+4. **Design partners.** Work closely with 3 to 5 early teams building real APIs with
+   `shacore` in exchange for feedback and case studies.
 
 ## 8. Operations and delivery
 
-- **Engineering:** monorepo, lockstep versions, CI gates (fmt, check, feature matrix,
-  clippy, tests, doc, audit, deny), release by tag.
-- **Infrastructure:** GitHub Actions, container registry, docs hosting, status page for
-  Cloud.
-- **Support process:** triage SLA, severity levels, public advisory process.
-- **Security operations:** private disclosure, 3-business-day acknowledgement, patch and
-  advisory workflow, dependency monitoring.
-- **Compliance roadmap (Cloud):** SOC 2 Type I then II once there are paying customers.
+- **Engineering:** Cargo workspace, lockstep crate versions, GitHub Actions CI (`fmt`,
+  `check`, `feature-matrix`, `clippy`, `test`, `doc`, `audit`, `deny`), tag-driven CLI
+  binary releases.
+- **Security operations:** private disclosure (`SECURITY.md`), 3-business-day
+  acknowledgement target, `cargo audit` and `cargo deny` gates.
 
 ## 9. Financial plan (illustrative)
 
@@ -195,116 +170,62 @@ expand to other domains.
 | | Year 1 | Year 2 | Year 3 |
 | --- | ---: | ---: | ---: |
 | **Revenue** | | | |
-| Support subscriptions | 60,000 | 300,000 | 900,000 |
-| Cloud | 0 | 120,000 | 1,000,000 |
+| Support subscriptions | 60,000 | 240,000 | 600,000 |
 | Services and training | 80,000 | 200,000 | 350,000 |
-| Sponsorship and grants | 60,000 | 120,000 | 200,000 |
-| **Total revenue** | **200,000** | **740,000** | **2,450,000** |
+| Sponsorship and grants | 60,000 | 120,000 | 180,000 |
+| **Total revenue** | **200,000** | **560,000** | **1,130,000** |
 | **Costs** | | | |
-| People (see org plan) | 420,000 | 900,000 | 1,700,000 |
-| Infrastructure and tools | 30,000 | 120,000 | 400,000 |
-| Security audits and legal | 40,000 | 60,000 | 100,000 |
-| Marketing and community | 30,000 | 70,000 | 150,000 |
-| General and admin | 20,000 | 50,000 | 100,000 |
-| **Total costs** | **540,000** | **1,200,000** | **2,450,000** |
-| **Net** | **(340,000)** | **(460,000)** | **0** |
-
-The model reaches break-even around the end of year 3 *if* Cloud launches in year 2 and
-reaches roughly 150 paying teams. Cumulative funding need through year 3 is therefore
-about **\$800,000**, plus a safety margin.
+| People (see org plan) | 300,000 | 550,000 | 950,000 |
+| Infrastructure and tools | 20,000 | 40,000 | 70,000 |
+| Security audits and legal | 40,000 | 60,000 | 80,000 |
+| Marketing and community | 20,000 | 50,000 | 80,000 |
+| General and admin | 20,000 | 40,000 | 60,000 |
+| **Total costs** | **400,000** | **740,000** | **1,240,000** |
+| **Net** | **(200,000)** | **(180,000)** | **(110,000)** |
 
 ### 9.2 Key drivers
 
 | Driver | Assumption |
 | --- | --- |
-| Time to first paid support customer | Within 6 months of the first crates.io release |
-| Enterprise support customers | 3 (Y1), 10 (Y2), 25 (Y3) |
-| Paying Cloud teams | 0 (Y1), 40 (Y2), 150 (Y3) |
-| Revenue churn | Below 10% annually |
-| Hiring | Staged by cash, never ahead of it |
-
-### 9.3 Sensitivity
-
-- Cloud launch slips one year: Year 3 revenue falls by roughly 40%; funding need rises
-  by about \$400,000.
-- Support converts at half the assumed rate: funding need rises by about \$250,000.
-- Grants or sponsorship double: need falls by about \$300,000.
+| Time to first paid support / services engagement | Within 6 months of the 0.1.0 crates.io release |
+| Support customers | 3 (Y1), 10 (Y2), 20 (Y3) |
+| Hiring | Staged strictly by cash and revenue |
 
 ## 10. Funding and use of funds
 
-### Sources, in order of preference
-
-1. **Revenue** from support and services (lowest dilution, validates demand).
-2. **Sponsorship and grants** (GitHub Sponsors, Sovereign Tech-style funds,
-   foundation and cloud-provider open-source programmes). `[TO BE FILLED: shortlist]`
-3. **Pre-seed / seed investment**, only if mission and licence commitments are protected
-   in writing (see organisation plan: governance).
-4. **Strategic partners** (cloud providers, hardware vendors) via co-marketing or
-   credits, not control.
-
-### Use of a hypothetical \$800,000 raise
-
-| Use | Share |
-| --- | ---: |
-| Engineering (core, cloud, agents) | 55% |
-| Security audit and compliance | 10% |
-| Infrastructure and tooling | 10% |
-| Developer relations and docs | 15% |
-| Legal, finance, admin | 5% |
-| Reserve | 5% |
+1. **Services and support revenue** (lowest dilution, proves demand).
+2. **Sponsorship and open-source grants** `[TO BE FILLED: shortlist]`.
+3. **Pre-seed investment** only if mission and MIT/Apache-2.0 commitments remain intact.
 
 ## 11. Risks and mitigations
 
 | Risk | Likelihood | Impact | Mitigation |
 | --- | --- | --- | --- |
-| **Scope sprawl**: too many domains, none excellent | High | High | Ship one domain at a time; scaffolds stay labelled; facade only exposes finished crates |
-| Unverified infrastructure paths fail in the real world | Medium | High | Phase 1 verifies CI, Docker, k8s, cloud storage before any marketing claim |
+| Unverified Docker/k8s/cloud paths fail in real environments | Medium | High | Verify CI, containers, k8s overlays and real cloud storage before 1.0 |
 | Security incident damages trust | Medium | Very high | Defaults-first design, mutation-checked tests, external audit, disclosure process |
-| Larger vendors copy the approach | Medium | Medium | Move on trust, openness and the multi-domain kernel; community ownership |
-| Rust talent scarcity | Medium | Medium | Remote-first hiring, contributor pipeline, mentorship |
-| Slow adoption (framework fatigue) | Medium | High | Great docs, migration paths, design partners, visible production references |
-| Open-core backlash | Low | High | Publish the open-core pledge; never relicense existing code |
-| Maintainer burnout / bus factor | Medium | High | Multiple maintainers, governance, paid maintainer time |
-| Dependency or supply-chain compromise | Low | Very high | `cargo audit`/`deny`, pinned lockfile, review of new dependencies |
-| Regulatory exposure (data, AI) | Medium | Medium | Privacy-by-design, no default telemetry, legal review before hosted offerings |
-| Domain bets (quantum, robotics) arrive late | Medium | Low | Keep them as low-cost, community-driven tracks until demand exists |
+| Framework fatigue / slow Rust web adoption | Medium | High | Clear docs, beginner-friendly tier examples, low boilerplate |
+| Maintainer burnout / bus factor | Medium | High | Multiple maintainers, clear governance, funded maintainer time |
+| Dependency or supply-chain compromise | Low | Very high | `cargo audit`/`deny`, pinned lockfile, minimal dependencies |
 
 ## 12. Milestones and metrics
 
 | Horizon | Milestone | Success measure |
 | --- | --- | --- |
-| 0 to 3 months | Core crates verified and published; docs fixed; first security review scoped | crates.io release; CI green on GitHub; Docker build verified |
-| 3 to 6 months | 5 design partners; first paid support; public roadmap | 5 partners, 1 paying customer |
-| 6 to 12 months | Manifest generator; agent runtime alpha; contributor programme | 25 external contributors; 3 support customers |
-| 12 to 24 months | Cloud beta; SOC 2 Type I started; second SDK language | 40 paying Cloud teams |
-| 24 to 36 months | Cloud GA; Edge and Realtime crates published | Break-even path; 150 Cloud teams |
-
-**Ongoing metrics:** GitHub stars (vanity, tracked lightly), monthly active developers
-(opt-in signals only), time-to-first-endpoint, issues closed per month, mean time to
-security-advisory, external contributors, support NPS, monthly recurring revenue, gross
-margin, churn.
+| 0 to 3 months | CI green on GitHub; Docker/k8s verified; 5 MVP crates published to crates.io | Clean `cargo install shacore-cli` and `shacore app create` workflow |
+| 3 to 6 months | First 3–5 design partners; `/readyz` dependency checks; infrastructure crates published | 5 teams running `shacore` in staging/prod; 1 paid engagement |
+| 6 to 12 months | First third-party security review; additional SDK/auth capabilities as demanded by users | Audit published; 3+ recurring support customers |
 
 ## 13. Legal, licensing and compliance
 
-- **Licence:** MIT OR Apache-2.0 for the open core. Commit publicly not to relicense
-  published versions.
-- **Contributor terms:** adopt DCO sign-off (preferred) or a lightweight CLA.
-- **Entity:** choose between a company, a non-profit foundation, or a hybrid
-  (foundation owns the IP, company sells services). See the organisation plan.
-- **Trademarks:** register and publish a trademark policy for "shacore" and "shacore.dev".
-- **Privacy:** no telemetry by default; any future telemetry is opt-in and documented.
-- **Export and AI regulation:** review cryptography export rules and applicable AI
-  regulation before shipping hosted agent features.
-- **Open-source compliance:** `cargo deny` licence policy stays enforced; SBOM published
-  with releases.
+- **Licence:** MIT OR Apache-2.0.
+- **Contributor terms:** DCO sign-off (preferred) or lightweight CLA.
+- **Trademarks:** clear policy for "shacore" and "shacore.dev".
+- **Privacy:** no default telemetry in the CLI or framework.
+- **Supply chain:** `cargo deny` licence/advisory rules enforced in CI.
 
 ## 14. Assumptions to validate
 
-1. Teams will pay for managed deployment derived from Rust source.
-2. Agent governance is a purchasable need, not just a feature.
-3. A multi-domain kernel is a benefit and not a distraction for buyers.
-4. A permissive licence plus services can fund the core at the assumed scale.
-5. The unverified infrastructure paths work (Docker, Kubernetes, cloud storage, CI).
-6. Competitive moves by incumbents do not close the gap before Phase 3.
-
-Review these quarterly and update the plan accordingly.
+1. Rust teams value an opinionated, batteries-included framework over assembling Axum crates manually.
+2. Private-by-default routing and generated OpenAPI/TypeScript SDKs drive adoption.
+3. Teams running shacore in production will pay for support, reviews and training.
+4. Docker, Kubernetes and cloud storage integrations verify cleanly on live environments.

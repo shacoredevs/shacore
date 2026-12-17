@@ -11,14 +11,7 @@ members = [
     "crates/shacore-cache",
     "crates/shacore-cron",
     "crates/shacore-pubsub",
-    "crates/shacore-corexx",
-    "crates/shacore-ai",
-    "crates/shacore-net",
-    "crates/shacore-game",
-    "crates/shacore-iot",
-    "crates/shacore-cloud",
     "examples/mvp-api-service",
-    "examples/quantum-portfolio-api",
 ]
 # The tier examples are standalone projects with their own workspaces.
 exclude = [
@@ -45,21 +38,13 @@ authors = ["Shacore Contributors"]
 shacore-core    = { path = "crates/shacore-core",   version = "0.1.0" }
 shacore-macro   = { path = "crates/shacore-macro",  version = "0.1.0" }
 shacore-api     = { path = "crates/shacore-api",    version = "0.1.0" }
-# The remaining domain crates (corexx/ai/net/game/iot/cloud) are NOT part of
-# the current MVP publish set — see each crate's `publish = false` — so they
-# stay declared here for local workspace builds but are deliberately NOT
-# referenced by any crate that itself gets published (see crates/shacore's
-# Cargo.toml). Re-add a `version` here and wire it back into the facade the
-# day each one is independently ready to publish.
-shacore-corexx  = { path = "crates/shacore-corexx" }
-shacore-ai      = { path = "crates/shacore-ai" }
-shacore-net     = { path = "crates/shacore-net" }
-shacore-game    = { path = "crates/shacore-game" }
-shacore-iot     = { path = "crates/shacore-iot" }
-shacore-cloud   = { path = "crates/shacore-cloud" }
+# The infrastructure crates below (storage, sqldb, cache, cron, pubsub) are
+# not part of the current publish set — see each crate's `publish = false` —
+# so they carry a `path` only and are deliberately NOT referenced by any
+# crate that itself gets published (see crates/shacore's Cargo.toml).
 # shacore-storage is new and unverified against real cloud credentials
 # (only tested against object_store's in-memory/local-disk backends so
-# far) — same publish=false treatment as the crates above until that
+# far) — publish = false until that
 # changes.
 shacore-storage = { path = "crates/shacore-storage" }
 # shacore-sqldb: same publish=false treatment, same reason — new and
@@ -104,8 +89,6 @@ hmac          = "0.13"
 sha2          = "0.11"
 getrandom     = "0.3"
 tower         = { version = "0.5", features = ["util"] }
-wgpu          = "0.19"
-bytemuck      = { version = "1.16", features = ["derive"] }
 thiserror     = "1.0"
 anyhow        = "1.0"
 clap          = { version = "4.5", features = ["derive"] }

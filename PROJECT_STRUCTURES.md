@@ -70,9 +70,8 @@ requirement documented on the macro itself.
 This is the more interesting case, and it's worth noting: **it's the
 exact same pattern this repository already uses for its own `examples/`
 directory.** If you've looked at how `shacore` itself is laid out
-(`shacore-workspace/examples/mvp-api-service`,
-`.../quantum-portfolio-api`, one shared `docker-compose.yml` and `k8s/` at
-the root), you've already seen the template — that's not a coincidence,
+(`examples/mvp-api-service`, `examples/tier2-hotel-booking`,
+`examples/tier3-ecommerce-platform`, plus the root `docker-compose.yml` and `k8s/`), you've already seen the template — that's not a coincidence,
 it's meant to double as one.
 
 ```
@@ -132,17 +131,14 @@ shape to Shape 1 above — `shacore = { workspace = true }` in its
   directly: duplicate the `Deployment`/`Service`/`ConfigMap` set per
   service, parameterized by service name and port.
 
-### A forward-looking note on `shacore dev`
+### How `shacore dev` and `shacore run` map onto this workspace shape
 
-`shacore-cli`'s `dev` command is still a TODO (see the CLI's own docs),
-but this workspace shape has a real implication for it worth recording
-now, before that command gets built: **it needs to discover and run every
-binary crate in the workspace that depends on `shacore`, not just one** —
-analogous to how `encore run` brings up every service in an Encore app
-together. Building `shacore dev` against a single-binary assumption first
-and retrofitting multi-service support later would likely mean revisiting
-its whole design. Worth deciding this *before* implementation starts, not
-after.
+`shacore dev` starts local infrastructure via `docker compose up -d`, and
+`shacore run` discovers and runs **every binary crate in the workspace
+together**, assigning each its own `SHACORE_BIND_ADDR` and prefixing logs
+by service name — analogous to how `encore run` brings up every service in
+an Encore app together. Services should read `Context::from_env` and bind
+`ctx.config().bind_addr` rather than hardcoding a port.
 
 ## On the `encore.dev/api`-style import convention
 
@@ -150,14 +146,10 @@ Encore's TypeScript SDK exposes each runtime concern as its own import
 path — `encore.dev/api`, `encore.dev/config`, `encore.dev/cron`, etc. The
 closest Rust equivalent isn't a literal package-per-concern (Cargo doesn't
 have scoped sub-packages the way npm does) — it's a consistent module path
-off one facade crate: `shacore::api`, and eventually `shacore::cron`,
-`shacore::pubsub`, `shacore::storage::sqldb`, following the same shape.
+off one facade crate (`shacore::core`, `shacore::api`).
 
-Worth flagging honestly: `shacore::core::config` currently nests `Config`
-under `core` rather than exposing it as a flat `shacore::config`, which is
-a small inconsistency with that eventual convention. I'm **not**
-renaming it right now — doing that as a one-off before any of `cron`,
-`pubsub`, or `storage` exist would be churn justified by a pattern that
-doesn't have enough real examples yet to be sure it's right. Revisit this
-naming question as a deliberate decision once 2-3 more domain crates
-actually exist, not before.
+Today `shacore` exposes `shacore::core` (including `shacore::core::config`
+and `shacore::core::appconfig`) and `shacore::api`, while the five
+infrastructure crates (`shacore-storage`, `shacore-sqldb`, `shacore-cache`,
+`shacore-cron`, `shacore-pubsub`) remain separate `publish = false`
+workspace crates used directly by path in the examples.

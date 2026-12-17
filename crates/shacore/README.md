@@ -1,9 +1,7 @@
 # shacore
 
-**The Rust-native engine for the agentic and cloud era.** A secure backend framework today,
-designed to grow into a foundation for AI & agents, cloud operations, embedded/IoT &
-robotics, game engines and quantum-classical computing. See
-[`ABOUT_SHACOREDEV.md`](../../ABOUT_SHACOREDEV.md) for the mission, values and roadmap.
+A Rust-native, secure-by-default backend framework with infrastructure-from-code. See
+[`ABOUT_SHACOREDEV.md`](../../ABOUT_SHACOREDEV.md) for the mission and values.
 
 The facade: the one crate applications depend on. Re-exports `shacore-core` as `shacore::core`, `shacore-api` as `shacore::api` (feature `api`), the macros, and a `prelude`.
 

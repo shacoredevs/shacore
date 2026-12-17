@@ -1,6 +1,6 @@
 //! `tracing`-based telemetry initialization, shared by every shacore
 //! service so logs and spans all show up in a consistent format,
-//! regardless of which domain crate (api, cli, future domains) emitted
+//! regardless of which crate (api, cli, or infrastructure crates) emitted
 //! them, and respect the standard `RUST_LOG` environment variable.
 
 use crate::config::Environment;

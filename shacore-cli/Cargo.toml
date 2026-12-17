@@ -1,6 +1,6 @@
 [package]
 name = "shacore-cli"
-description = "The shacore developer CLI: dev, build, deploy, sdk, auth."
+description = "The shacore developer CLI: app create, dev, run, build, sdk, check."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

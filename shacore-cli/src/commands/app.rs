@@ -4,8 +4,7 @@
 //!
 //! See `CLI_DESIGN.md` at the workspace root for why `clone`/`init`/`link`
 //! (Encore's other three `app` subcommands) aren't implemented here —
-//! they all need `shacore-cloud` to be a real, working control plane
-//! first, which it isn't yet.
+//! they all need a hosted control plane, which shacore doesn't have.
 
 use anyhow::{bail, Context as _};
 use std::fs;

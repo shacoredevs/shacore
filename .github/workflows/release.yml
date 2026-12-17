@@ -54,11 +54,6 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: ${{ matrix.target }}
-      # Note: shacore-corexx pulls in wgpu (native GPU bindings). If a
-      # target starts failing here specifically because of GPU/driver
-      # headers, scope the release build to `-p shacore-cli` only rather
-      # than building corexx's native deps for a CLI binary that doesn't
-      # need them.
       - name: Build release binary
         run: cargo build --release --target ${{ matrix.target }} -p shacore-cli
       - name: Package binary

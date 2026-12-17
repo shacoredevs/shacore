@@ -15,8 +15,5 @@ pub mod build;
 /// `shacore sdk` — generates OpenAPI specs and typed client SDKs.
 pub mod sdk;
 
-/// `shacore deploy` / `shacore auth` — talks to shacore-cloud's control plane.
-pub mod cloud;
-
 /// `shacore check` — verifies the app layout rules of `SHACORE_APP_STRUCTURE.md`.
 pub mod check;

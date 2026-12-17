@@ -1,10 +1,9 @@
 # shacore-cli command design
 
-This records the design decisions behind `shacore dev`, `shacore run`,
-`shacore build`, and `shacore app create` — the four commands actually in
-scope right now — and, just as importantly, which of Encore's CLI
-commands are deliberately *not* being adopted yet, and what would need to
-exist first for each one to make sense.
+This records the design decisions behind `shacore app create`, `shacore dev`,
+`shacore run`, `shacore build`, `shacore sdk`, and `shacore check` — the
+commands implemented in `shacore-cli` — and which of Encore's CLI commands
+are deliberately out of scope.
 
 ## Explicitly out of scope, and why
 
@@ -15,19 +14,18 @@ a company with a cloud control plane and a background daemon behind it.
 Shacore has neither. Mapping each command onto what it would actually
 require:
 
-| Encore command | Needs before shacore can do this |
+| Encore command | Why it is out of scope in `shacore-cli` |
 | --- | --- |
-| `secret` | A `shacore-secrets` crate + a cloud backend to store secrets in — doesn't exist |
-| `db` | A `shacore-db` crate wrapping connection management — doesn't exist |
-| `namespace` | A multi-tenant infra concept — doesn't exist, and isn't clearly needed yet |
-| `kubernetes configure` | `shacore-cloud` actually provisioning real clusters — still a stub |
-| `daemon` | A persistent background process the CLI talks to — a real architecture decision, not a small addition |
-| `logs --env=prod` | A deployed environment to stream logs *from* — needs `shacore-cloud` first |
-| `mcp` | An actual MCP server implementation — an interesting future idea, zero backing today |
-| `telemetry` (CLI usage reporting) | A decision about whether shacore *should* phone home at all — a product/privacy decision, not an engineering one, and not mine to default into existing |
-| `test` | Needs a testing convention/harness decision for shacore services first |
-| `gen client` | SDK codegen — `shacore sdk` generates a TypeScript client today (see GETTING_STARTED.md); other languages are not implemented |
-| `check` | Useful, but depends on `run` and `db` both existing in solid form first |
+| `secret` | No hosted secrets backend — secrets come from environment variables and your platform secret manager |
+| `db` | Database migrations and pools live in application code (`shacore-sqldb` / `sqlx`), not a CLI control plane |
+| `namespace` | Multi-tenant hosted namespaces are not part of the model |
+| `kubernetes configure` | Cluster provisioning is out of scope (use `k8s/` with `kustomize`/`kubectl`) |
+| `daemon` | No persistent background daemon — commands call Cargo and Docker directly |
+| `logs --env=prod` | No hosted deployment environment to stream logs from |
+| `mcp` | Out of scope |
+| `telemetry` (CLI usage reporting) | No CLI usage telemetry |
+| `test` | Run `cargo test` directly |
+| `gen client` | Covered by `shacore sdk` (TypeScript client; see `GETTING_STARTED.md`) |
 
 None of these get stub subcommands added to the CLI's `clap` enum either —
 an empty `shacore secret set` that prints "not implemented" is worse than
@@ -42,7 +40,7 @@ placement, facade-only dependencies). Cargo is the single source of truth, so th
 shacore project manifest to keep in sync. It exits non-zero on errors, for CI. It deliberately
 does not judge data ownership or call graphs; see the guide.
 
-## In scope: `app create`, `dev`, `run`, `build`
+## In scope: `app create`, `dev`, `run`, `build`, `sdk`
 
 ### `shacore app create <name>`
 
@@ -94,24 +92,17 @@ Splitting the two commands preserves that transparency:
    works today with zero new code in `shacore-core`, because `Context::
    from_env` already reads exactly that variable. The one thing this
    *does* require: services should call `Context::from_env` and use
-   `ctx.config().bind_addr` rather than hardcoding a port. Both reference
-   examples in this repo are updated to do this as part of this change.
+   `ctx.config().bind_addr` rather than hardcoding a port. The reference
+   example in this repo (`examples/mvp-api-service`) does this.
 4. Ctrl-C is forwarded to every child process, and `run` waits for all of
    them to exit before returning — no orphaned processes left behind.
 
-**Not implemented yet, deliberately**: `--watch` (file-change detection +
-restart) and the local dashboard web UI. Both are real, separable
-features — watch mode needs a file-watcher crate (`notify` is the
-standard choice) and debounce logic; the dashboard is a small web app in
-its own right. Neither blocks the core "run everything, see the logs"
-workflow this delivers today.
+`shacore run` focuses on the core "run everything, see the logs" workflow and
+does not include file-watching restarts (`--watch`) or a local dashboard UI.
 
-### `shacore build`
+### `shacore build` and `shacore sdk`
 
-Unchanged in this pass — still single-package introspection (see its own
-docs). A natural near-term follow-up, not done here: workspace-wide
-`shacore build` producing one `openapi.json` per service, and a
-`shacore build docker` subcommand that shells out to the *already-working*
-root `Dockerfile` (`docker build --build-arg PACKAGE=<service> --build-arg
-BIN=<service> ...`) — genuinely low-risk since that Dockerfile already
-exists and works, just not wired up to the CLI yet.
+`shacore build` runs single-package introspection and writes `openapi.json`
+for the current service; `shacore sdk` turns that spec into a typed
+TypeScript client (`client.ts`). Use the root `Dockerfile` directly for
+container image builds (`docker build --build-arg PACKAGE=<service> ...`).
