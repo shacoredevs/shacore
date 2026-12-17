@@ -119,24 +119,52 @@ jobs:
           cargo test
           export TODO_API_KEY="ci-$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')"
           cargo run --quiet > /tmp/tier1.log 2>&1 &
-          for i in $(seq 1 60); do curl -sf localhost:8080/about >/dev/null && break; sleep 1; done
-          scripts/smoke.sh
+          RUN_PID=$!
+          trap 'kill $RUN_PID 2>/dev/null || true; pkill -f "[t]arget/debug/todo-app" || true' EXIT
+          ready=0
+          for i in $(seq 1 60); do
+            c=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/about || true)
+            if [ "$c" = "200" ]; then ready=1; break; fi
+            sleep 1
+          done
+          [ "$ready" = "1" ] || { echo "Tier 1 timed out waiting for readiness"; cat /tmp/tier1.log; exit 1; }
+          scripts/smoke.sh || { cat /tmp/tier1.log; exit 1; }
       - name: Tier 2 (one directory per service)
         working-directory: examples/tier2-hotel-booking
         run: |
           cargo test
           ./run-all.sh > /tmp/tier2.log 2>&1 &
-          for i in $(seq 1 90); do curl -sf localhost:8203/bookings -o /dev/null -w '%{http_code}' | grep -q 401 && break; sleep 1; done
-          scripts/smoke.sh
-          pkill -f 'target/debug/(rooms|guests|bookings)' || true
+          RUN_PID=$!
+          trap 'kill $RUN_PID 2>/dev/null || true; pkill -f "[t]arget/debug/(rooms|guests|bookings)" || true' EXIT
+          ready=0
+          for i in $(seq 1 90); do
+            c1=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8201/rooms || true)
+            c2=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8202/me || true)
+            c3=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8203/bookings || true)
+            if [ "$c1" = "200" ] && [ "$c2" = "401" ] && [ "$c3" = "401" ]; then ready=1; break; fi
+            sleep 1
+          done
+          [ "$ready" = "1" ] || { echo "Tier 2 timed out waiting for readiness"; cat /tmp/tier2.log; exit 1; }
+          scripts/smoke.sh || { cat /tmp/tier2.log; exit 1; }
       - name: Tier 3 (grouped services + gateway)
         working-directory: examples/tier3-ecommerce-platform
         run: |
           cargo test
           ./run-all.sh > /tmp/tier3.log 2>&1 &
-          for i in $(seq 1 90); do curl -sf localhost:8300/products -o /dev/null && break; sleep 1; done
-          scripts/smoke.sh
-          pkill -f 'target/debug/(accounts|catalog|orders|dashboard|gateway)' || true
+          RUN_PID=$!
+          trap 'kill $RUN_PID 2>/dev/null || true; pkill -f "[t]arget/debug/(accounts|catalog|orders|dashboard|gateway)" || true' EXIT
+          ready=0
+          for i in $(seq 1 90); do
+            g=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8300/products || true)
+            a=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8301/auth/me || true)
+            c=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8302/products || true)
+            o=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8303/orders || true)
+            d=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8304/dashboard/summary || true)
+            if [ "$g" = "200" ] && [ "$a" = "401" ] && [ "$c" = "200" ] && [ "$o" = "401" ] && [ "$d" = "401" ]; then ready=1; break; fi
+            sleep 1
+          done
+          [ "$ready" = "1" ] || { echo "Tier 3 timed out waiting for readiness"; cat /tmp/tier3.log; exit 1; }
+          scripts/smoke.sh || { cat /tmp/tier3.log; exit 1; }
 
   # ---------------------------------------------------------------------
   # Integration tests against real Postgres and Redis. These are the
