@@ -53,5 +53,5 @@ tower = { workspace = true }
 # hand-written stand-in that can quietly drift from it, requires this.
 # See tests/auth_does_not_leak.rs for the regression this caught.
 shacore = { path = "../shacore", features = ["api"] }
-base64 = "0.22"
+base64 = "0.23"
 tracing-subscriber = { workspace = true }
