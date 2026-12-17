@@ -31,7 +31,7 @@ jobs:
     # signs off before this job runs against the real cluster.
     environment: ${{ inputs.environment }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install kustomize
         uses: imranismail/setup-kustomize@v2
