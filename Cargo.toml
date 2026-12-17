@@ -81,7 +81,7 @@ quote         = "1.0"
 proc-macro2   = "1.0"
 inventory     = "0.3"
 schemars      = { version = "1", features = ["uuid1", "chrono04"] }
-tower-http    = { version = "0.5", features = ["trace", "fs", "cors", "timeout", "limit", "set-header", "request-id", "catch-panic"] }
+tower-http    = { version = "0.6", features = ["trace", "fs", "cors", "timeout", "limit", "set-header", "request-id", "catch-panic"] }
 jsonwebtoken  = { version = "12", default-features = false, features = ["rust_crypto"] }
 argon2        = "0.6"
 subtle        = "2"
