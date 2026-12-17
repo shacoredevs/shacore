@@ -76,7 +76,7 @@ tracing       = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 figment       = { version = "0.10", features = ["toml", "env"] }
 opentelemetry = "0.33"
-syn           = { version = "2.0", features = ["full"] }
+syn           = { version = "3.0", features = ["full"] }
 quote         = "1.0"
 proc-macro2   = "1.0"
 inventory     = "0.3"
