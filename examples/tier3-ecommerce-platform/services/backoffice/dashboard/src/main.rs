@@ -31,16 +31,27 @@ async fn main() -> shacore::Result<()> {
     // seconds. `.exclusive(cache)` means: when several copies of this service
     // run against the same Redis, only ONE of them does each refresh.
     let job_cache = cache.clone();
+    let cold_start = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true));
     let scheduler = Scheduler::new().exclusive(cache.clone()).job(
         "refresh-summary",
         Schedule::every(Duration::from_secs(cfg.refresh_every_secs.max(5))).run_on_start(),
         move || {
             let cache = job_cache.clone();
+            let first_run = cold_start.swap(false, std::sync::atomic::Ordering::AcqRel);
             async move {
-                summary::refresh(&cache)
-                    .await
-                    .map(|_| ())
-                    .map_err(|e| e.to_string())
+                // On cold start, sibling services may still be binding; retry briefly
+                // once so GET /dashboard/summary does not return 503 until the next tick.
+                let mut attempts = if first_run { 10 } else { 1 };
+                loop {
+                    match summary::refresh(&cache).await {
+                        Ok(_) => return Ok(()),
+                        Err(_) if attempts > 1 => {
+                            attempts -= 1;
+                            shacore::tokio::time::sleep(Duration::from_millis(500)).await;
+                        }
+                        Err(e) => return Err(e.to_string()),
+                    }
+                }
             }
         },
     );
