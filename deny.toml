@@ -8,6 +8,10 @@ version = 2
 ignore = [
     "RUSTSEC-2026-0459",
     "RUSTSEC-2023-0071",
+    # Unmaintained advisory on `chrono` 0.4.x, pulled transitively by
+    # `schemars` (`chrono04`), `croner`, and `object_store` with no upstream
+    # replacement version yet.
+    "RUSTSEC-2026-0543",
 ]
 
 [licenses]
@@ -32,6 +36,10 @@ confidence-threshold = 0.8
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"
+# Local workspace crates that are `publish = false` (storage, sqldb, cache,
+# cron, pubsub) and internal example/dev-dependency paths have no registry
+# version specification; deny only registry wildcard dependencies.
+allow-wildcard-paths = true
 deny = []
 
 [sources]
