@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: shacore-api
+spec:
+  selector:
+    app.kubernetes.io/name: shacore-api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+  type: ClusterIP

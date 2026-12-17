@@ -1,0 +1,10 @@
+[package]
+name = "gateway"
+description = "Gateway: the single public front door (CORS, CSRF, rate limit, routing)."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+shacore = { workspace = true }
+shop-common = { workspace = true }

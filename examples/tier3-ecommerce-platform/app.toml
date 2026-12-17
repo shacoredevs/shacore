@@ -1,0 +1,56 @@
+# ===========================================================================
+# app.toml: the application's overview file (project root).
+#
+# It describes the WHOLE app in one place: its name, the services, their
+# groups, ports and who talks to whom. Rust does not read this file; it is
+# for people (and your own scripts / deployment tooling) so nobody has to
+# open five folders to learn how the app fits together.
+#
+# Each service's REAL settings live in its own `config/default.toml`
+# (and `config/production.toml`). SECRETS live in environment variables,
+# never in any of these files: see each service's `.env.example`.
+# ===========================================================================
+[app]
+name = "ecommerce-platform"
+tier = 3                       # services grouped under services/<group>/<name>
+structure = "../../SHACORE_APP_STRUCTURE.md"
+
+# Only the gateway is meant to be reachable from the internet.
+[services.gateway]
+path = "services/gateway"
+port = 8300
+public = true
+talks_to = ["accounts", "catalog", "orders", "dashboard"]
+env = ["SHACORE_CSRF_SECRET"]
+
+[services.accounts]
+group = "identity"
+path = "services/identity/accounts"
+port = 8301
+env = ["SHACORE_JWT_SECRET"]
+
+[services.catalog]
+group = "commerce"
+path = "services/commerce/catalog"
+port = 8302
+env = ["SHACORE_JWT_SECRET", "REDIS_URL (optional)", "SHACORE_STORAGE (optional, cloud pictures)"]
+
+[services.orders]
+group = "commerce"
+path = "services/commerce/orders"
+port = 8303
+talks_to = ["catalog"]
+env = ["SHACORE_JWT_SECRET"]
+
+[services.dashboard]
+group = "backoffice"
+path = "services/backoffice/dashboard"
+port = 8304
+talks_to = ["orders", "catalog"]
+env = ["SHACORE_JWT_SECRET", "REDIS_URL (optional)"]
+
+[roles]
+admin = "everything, including deleting products and changing roles"
+manager = "manage products and orders, read the dashboard"
+customer = "browse, place and cancel their own orders"
+service = "internal only: one service calling another (never given to a person)"

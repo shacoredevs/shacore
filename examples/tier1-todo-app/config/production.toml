@@ -1,0 +1,4 @@
+# Overrides applied when SHACORE_ENV=production.
+[security]
+cors_origins = ["https://todos.example.com"]
+rate_limit_per_minute = 60

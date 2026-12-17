@@ -1,0 +1,27 @@
+[package]
+name = "shacore-storage"
+description = "shacore provider-agnostic object storage: Bucket over S3, GCS, Azure Blob, local disk, or memory, via object_store."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+publish = false
+
+[dependencies]
+shacore-core = { workspace = true }
+object_store = { workspace = true }
+
+bytes        = { workspace = true }
+tokio        = { workspace = true }
+
+[features]
+default = []
+# Cloud providers are opt-in: each pulls in an HTTP client and signing
+# stack that a local-disk/in-memory service has no use for.
+s3 = ["object_store/aws"]
+gcs = ["object_store/gcp"]
+azure = ["object_store/azure"]
+
+[dev-dependencies]
+tempfile = { workspace = true }

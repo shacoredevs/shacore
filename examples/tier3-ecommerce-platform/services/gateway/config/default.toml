@@ -1,0 +1,39 @@
+# The gateway's settings. NO SECRETS in this file (the CSRF secret is an
+# environment variable).
+
+[security]
+# The websites allowed to call this API from a browser. These are ALSO the
+# only `Origin`s accepted for CSRF-protected requests.
+cors_origins = ["http://localhost:3000"]
+# Pictures are uploaded through the gateway, so allow 2 MiB bodies.
+max_body_bytes = 2097152
+# Per visitor (IP address). This is the real brute-force and abuse limit.
+rate_limit_per_minute = 300
+# Browser sessions use cookies, so turn CSRF protection on.
+csrf = true
+
+# ---------------------------------------------------------------------------
+# THE ROUTING TABLE, and also the ALLOWLIST: a request is forwarded only if
+# its path starts with one of these prefixes. Anything else (including every
+# `/internal/...` path) gets 404 here and never reaches a service.
+# `service` must be one of: accounts, catalog, orders, dashboard.
+# ---------------------------------------------------------------------------
+[[routes]]
+prefix = "/auth"
+service = "accounts"
+
+[[routes]]
+prefix = "/users"
+service = "accounts"
+
+[[routes]]
+prefix = "/products"
+service = "catalog"
+
+[[routes]]
+prefix = "/orders"
+service = "orders"
+
+[[routes]]
+prefix = "/dashboard"
+service = "dashboard"

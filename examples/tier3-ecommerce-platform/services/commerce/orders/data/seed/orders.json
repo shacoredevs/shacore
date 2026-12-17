@@ -1,0 +1,7 @@
+[
+  { "id": 1, "customer_id": 3, "status": "delivered", "total_cents": 3700,
+    "items": [
+      { "product_id": 1, "name": "Enamel camp mug", "unit_price_cents": 1200, "quantity": 1 },
+      { "product_id": 2, "name": "Canvas tote bag", "unit_price_cents": 2500, "quantity": 1 }
+    ] }
+]

@@ -1,0 +1,3 @@
+# Overrides used when SHACORE_ENV=production.
+[security]
+rate_limit_per_minute = 6000

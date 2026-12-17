@@ -1,0 +1,38 @@
+[package]
+name = "shacore"
+description = "shacore: the Rust-native engine for the agentic and cloud era. A secure backend framework today, built to grow into AI agents, cloud operations, edge/IoT, games and quantum-classical computing (facade crate)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+homepage = "https://shacore.dev"
+keywords = ["shacore", "backend", "framework", "infra-from-code", "agents"]
+categories = ["web-programming", "development-tools", "asynchronous"]
+
+[lib]
+name = "shacore"
+path = "src/lib.rs"
+
+[dependencies]
+shacore-core  = { workspace = true }
+shacore-macro = { workspace = true }
+shacore-api   = { workspace = true, optional = true }
+# shacore-corexx / shacore-ai / shacore-net / shacore-game / shacore-iot /
+# shacore-cloud are deliberately NOT listed here yet. A published crate's
+# Cargo.toml must resolve every dependency it declares against the
+# registry, even ones gated behind a feature nobody enables — so this
+# facade cannot publish while it depends on crates that are still
+# `publish = false`. Add each one back (dependency + feature below) the
+# same release its corresponding domain crate goes live independently.
+
+[features]
+default = []
+api  = ["dep:shacore-api"]
+# corexx = ["dep:shacore-corexx"]  # re-enable once shacore-corexx publishes
+# ai     = ["dep:shacore-ai"]      # re-enable once shacore-ai publishes
+# net    = ["dep:shacore-net"]     # re-enable once shacore-net publishes
+# game   = ["dep:shacore-game"]    # re-enable once shacore-game publishes
+# iot    = ["dep:shacore-iot"]     # re-enable once shacore-iot publishes
+# cloud  = ["dep:shacore-cloud"]   # re-enable once shacore-cloud publishes
+full = ["api"]  # will grow to include the other domains as they land

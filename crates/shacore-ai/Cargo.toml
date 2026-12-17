@@ -1,0 +1,15 @@
+[package]
+name = "shacore-ai"
+description = "shacore AI & agent runtime (scaffold): LLM orchestration, vector store, permissioned agent tools."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+shacore-core = { workspace = true }
+tokio        = { workspace = true }
+serde        = { workspace = true }
+serde_json   = { workspace = true }
+anyhow       = { workspace = true }

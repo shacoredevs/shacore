@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shacore-api
+  annotations:
+    # Adjust to whichever ingress controller / cert issuer the target
+    # cluster runs (nginx, ALB, cert-manager, etc.) — this is a generic
+    # placeholder, not tied to a specific cloud provider on purpose.
+    cert-manager.io/cluster-issuer: letsencrypt-production
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: ["api.shacore.dev"]
+      secretName: shacore-api-tls
+  rules:
+    - host: api.shacore.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: shacore-api
+                port:
+                  name: http

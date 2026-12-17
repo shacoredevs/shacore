@@ -1,0 +1,5 @@
+# Real secrets never go in git.
+.env
+# The live data file is created at first start from data/seed/.
+/data/*.json
+/target

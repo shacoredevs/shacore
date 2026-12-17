@@ -1,0 +1,15 @@
+# Service settings that are the same in every environment.
+# Rule of thumb: NOTHING SECRET goes in this file. Secrets (like the API key)
+# come from environment variables, see `.env.example`.
+
+# Folder where the live JSON data file is kept.
+data_dir = "data"
+
+[security]
+# Browsers on these websites may call the API (CORS). Empty = no browser
+# from another website may call it.
+cors_origins = []
+# Largest request body accepted, in bytes (64 KiB is plenty for todos).
+max_body_bytes = 65536
+# How many requests one client may send per minute before getting HTTP 429.
+rate_limit_per_minute = 120

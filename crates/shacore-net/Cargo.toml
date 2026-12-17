@@ -1,0 +1,12 @@
+[package]
+name = "shacore-net"
+description = "shacore networking (scaffold): QUIC, gRPC, low-latency binary messaging."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+shacore-core = { workspace = true }
+tokio        = { workspace = true }

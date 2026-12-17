@@ -1,0 +1,4 @@
+.env
+/data/*.json
+services/*/data/*.json
+/target

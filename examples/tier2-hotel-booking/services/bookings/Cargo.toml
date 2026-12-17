@@ -1,0 +1,10 @@
+[package]
+name = "bookings"
+description = "Hotel bookings: public browsing, staff-only management."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+shacore = { workspace = true }
+hotel-common = { workspace = true }

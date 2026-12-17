@@ -1,0 +1,57 @@
+[package]
+name = "shacore-api"
+description = "shacore web services & HTTP engine (Axum/Hyper wrapper, dynamic router, OpenAPI)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+homepage = "https://shacore.dev"
+keywords = ["shacore", "web", "api", "axum", "http"]
+categories = ["web-programming::http-server", "asynchronous"]
+
+[dependencies]
+shacore-core = { workspace = true }
+tokio        = { workspace = true }
+axum         = { workspace = true }
+axum-extra   = { workspace = true }
+garde        = { workspace = true }
+hyper        = { workspace = true }
+serde        = { workspace = true }
+serde_json   = { workspace = true }
+inventory    = { workspace = true }
+schemars     = { workspace = true }
+tower-http   = { workspace = true }
+futures-util = { workspace = true }
+tracing      = { workspace = true }
+reqwest      = { workspace = true }
+tower        = { workspace = true }
+subtle       = { workspace = true }
+hmac         = { workspace = true }
+sha2         = { workspace = true }
+getrandom    = { workspace = true }
+jsonwebtoken = { workspace = true, optional = true }
+argon2       = { workspace = true, optional = true }
+
+[features]
+default  = ["jwt", "password"]
+jwt      = ["dep:jsonwebtoken"]
+password = ["dep:argon2"]
+
+[dev-dependencies]
+# Only for router tests exercising the built router with `.oneshot(...)`
+# without binding a real TCP listener — not needed at runtime.
+tower = { workspace = true }
+# A dev-dependency cycle (shacore-api's tests depending on `shacore`,
+# which depends on shacore-api itself) is fine — Cargo explicitly
+# supports this, since dev-dependencies never link into the published
+# library artifact, only into test/example binaries. This is here
+# specifically because `#[shacore::api]`/`#[shacore::auth]`'s
+# generated code only resolves inside a crate that depends on the
+# `shacore` facade (see shacore-macro's own docs for why) — so testing
+# this crate's macros against their REAL generated output, rather than a
+# hand-written stand-in that can quietly drift from it, requires this.
+# See tests/auth_does_not_leak.rs for the regression this caught.
+shacore = { path = "../shacore", features = ["api"] }
+base64 = "0.22"
+tracing-subscriber = { workspace = true }

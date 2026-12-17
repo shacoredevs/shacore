@@ -1,0 +1,10 @@
+[package]
+name = "shop-common"
+description = "Code shared by the shop services: JSON store, token helpers, config types."
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+shacore = { workspace = true }
+shacore-cache = { workspace = true }

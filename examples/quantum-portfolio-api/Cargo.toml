@@ -1,0 +1,16 @@
+[package]
+name = "quantum-portfolio-api"
+description = "Reference implementation: real-time financial VQE API (currently api-only; corexx integration deferred until shacore-corexx publishes)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+# `corexx` is intentionally NOT enabled here: shacore-corexx is
+# `publish = false` and no longer a feature on the shacore facade (see
+# crates/shacore/Cargo.toml) until it's independently ready. This example
+# will re-add `"corexx"` to `features` the same day that happens.
+shacore = { path = "../../crates/shacore", features = ["api"] }
+tokio   = { workspace = true }
+anyhow  = { workspace = true }

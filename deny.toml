@@ -1,0 +1,40 @@
+[graph]
+targets = []
+
+[advisories]
+version = 2
+# Lockfile-only entries from sqlx drivers we do not enable (see
+# .cargo/audit.toml for how this was verified).
+ignore = [
+    "RUSTSEC-2026-0459",
+    "RUSTSEC-2023-0071",
+]
+
+[licenses]
+version = 2
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+    "MPL-2.0",
+    "CC0-1.0",
+    # Added with the cloud storage backends (reqwest/rustls stack):
+    "CDLA-Permissive-2.0", # webpki-roots: Mozilla root certificate data
+    "BSL-1.0",             # xxhash-rust: Boost licence, permissive
+]
+confidence-threshold = 0.8
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+deny = []
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

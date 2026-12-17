@@ -1,0 +1,3 @@
+[security]
+cors_origins = ["https://book.example-hotel.com"]
+rate_limit_per_minute = 240

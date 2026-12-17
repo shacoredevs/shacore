@@ -1,0 +1,12 @@
+[package]
+name = "shacore-game"
+description = "shacore game servers & real-time simulation (scaffold): dedicated server and state replication."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+shacore-core = { workspace = true }
+tokio        = { workspace = true }

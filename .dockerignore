@@ -1,0 +1,8 @@
+target/
+.git/
+.github/
+*.md
+Dockerfile
+docker-compose.yml
+k8s/
+.dockerignore

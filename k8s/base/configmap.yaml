@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shacore-api-config
+data:
+  RUST_LOG: "info"
+  SHACORE_ENV: "production"
+  SHACORE_SECURITY_HEADERS: "1"
+  SHACORE_MAX_BODY_BYTES: "2097152"
+  SHACORE_REQUEST_TIMEOUT_SECS: "30"
+  # Per-pod, per-client-IP limit (state is in-process, so with N replicas the
+  # effective limit is up to N x this). Put a gateway limit in front for a hard cap.
+  SHACORE_RATE_LIMIT_PER_MINUTE: "600"
+  SHACORE_METRICS: "1"
+  # The root filesystem is read-only; the example service stores uploads on
+  # the /data emptyDir (per-pod, lost on restart). Use a real bucket for
+  # anything that must survive or be shared across replicas.
+  APP_UPLOADS_DIR: "/data/uploads"
+  # Non-secret config only. Anything sensitive (DB credentials, API keys)
+  # belongs in a Secret, provisioned per-environment — never committed
+  # here. See k8s/overlays/*/secret.example.yaml for the shape expected.

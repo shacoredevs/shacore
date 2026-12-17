@@ -1,0 +1,2 @@
+# Overrides used when SHACORE_ENV=production.
+refresh_every_secs = 300
