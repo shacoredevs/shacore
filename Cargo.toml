@@ -106,7 +106,7 @@ tempfile      = "3"
 # multi-backend abstraction — see crates/shacore-sqldb's docs for why).
 # default-features disabled specifically to avoid pulling in native-tls
 # (which needs OpenSSL) in favor of the more portable rustls.
-sqlx          = { version = "0.8", default-features = false, features = [
+sqlx          = { version = "0.9", default-features = false, features = [
     "runtime-tokio",
     "tls-rustls",
     "postgres",
