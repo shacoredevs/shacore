@@ -158,13 +158,12 @@ impl Context {
     ///
     /// Takes `&self` but returns an owned, `'static` future — it captures
     /// a *clone* of the shutdown receiver, not a reference to `self`.
-    /// This is deliberate, not incidental: a naive `async fn
-    /// wait_for_shutdown(&self)` implicitly borrows `self` for the
-    /// entire future's lifetime, which fails to compile at its one real
-    /// call site — `axum::serve(..).with_graceful_shutdown(...)` in
-    /// `shacore_api::engine::serve` requires exactly `Future<Output = ()>
-    /// + Send + 'static`, and a `Context`-borrowing future can't satisfy
-    /// that no matter how `serve` is written around it.
+    /// This is deliberate, not incidental: a naive `async fn wait_for_shutdown(&self)`
+    /// implicitly borrows `self` for the entire future's lifetime, which fails to
+    /// compile at its one real call site — `axum::serve(..).with_graceful_shutdown(...)`
+    /// in `shacore_api::engine::serve` requires `Future<Output = ()> + Send + 'static`,
+    /// and a `Context`-borrowing future can't satisfy that no matter how `serve` is
+    /// written around it.
     ///
     /// # Examples
     ///

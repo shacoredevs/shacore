@@ -2,7 +2,7 @@
 //!
 //! A [`StorageConfig`] is plain data: build one in code, or read it from
 //! the environment with [`StorageConfig::from_env`]. Turning it into a
-//! working [`Bucket`](crate::Bucket) is [`Bucket::from_config`].
+//! working [`crate::Bucket`] is [`Bucket::from_config`].
 //!
 //! # Credentials
 //!
@@ -172,7 +172,7 @@ impl AzureConfig {
     }
 }
 
-/// Where a [`Bucket`](crate::Bucket) stores its data.
+/// Where a [`crate::Bucket`] stores its data.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StorageConfig {
     /// Process memory (tests).
