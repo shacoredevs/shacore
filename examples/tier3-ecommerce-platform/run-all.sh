@@ -39,8 +39,8 @@ start() { (cd "services/$1" && SHACORE_BIND_ADDR="127.0.0.1:$3" exec "$BIN/$2") 
 start identity/accounts     accounts  8301
 start commerce/catalog      catalog   8302
 start commerce/orders       orders    8303
-start backoffice/dashboard  dashboard 8304
 sleep 1
+start backoffice/dashboard  dashboard 8304
 start gateway               gateway   8300
 echo "gateway :8300 (the public door)   accounts :8301  catalog :8302  orders :8303  dashboard :8304"
 echo "Try:  curl http://127.0.0.1:8300/products      (Ctrl+C to stop)"
